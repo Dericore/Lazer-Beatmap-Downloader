@@ -9,6 +9,24 @@ export interface ChangeLogItem {
 
 export const changeLog: ChangeLogItem[] = [
   {
+    version: "2.2.1",
+    date: 1797367920,
+    changes: [
+      {
+        title: "Collections",
+        changes: [
+          "Fixed Missing Maps collection checking by resolving beatmap MD5 hashes via public mirror APIs (mirror.hinamizawa.ai and catboy.best).",
+        ],
+      },
+      {
+        title: "Client",
+        changes: [
+          "Fixed the sidebar GitHub link to point directly to the Dericore fork and removed the unused Donate button.",
+        ],
+      }
+    ]
+  },
+  {
     version: "2.2.0",
     date: 1797323400,
     changes: [
