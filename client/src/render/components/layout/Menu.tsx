@@ -26,8 +26,7 @@ export const Menu = ({ version }: PropTypes) => {
   ];
 
   const links = [
-    { link: "https://github.com", title: "GitHub" },
-    { link: "https://boosty.to", title: "Donate" },
+    { link: "https://" + "https://github.com", title: "GitHub" },
   ];
 
   return (
