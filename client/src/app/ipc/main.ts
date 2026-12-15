@@ -100,3 +100,8 @@ ipcMain.handle("get-temp-data", (e, ...args) => { // Added back get-temp-data
 ipcMain.handle("query", (e, ...args) => {
   return handleQuery(e, ...args);
 });
+
+ipcMain.handle("check-collections", (e, ...args) => {
+  return handleCheckCollections();
+});
+

@@ -1,53 +1,63 @@
 import fs from "fs";
 import { getSongsFolder } from "./settings";
-import { readdir, open } from "fs/promises";
 import path from "path";
 import { window } from "../main";
-import { exec, execFile, execFileSync } from "child_process";
-import { error } from "console";
-import { stderr, stdout } from "process";
+import { execFileSync } from "child_process";
 import { app } from "electron";
 
 export let beatmapIds: Set<number> = new Set();
 
 const realmreader =
   process.platform === "win32"
-    ? path.join("bin","realmreader.exe")
-    : path.join("bin","realmreader");
+    ? path.join("bin", "realmreader.exe")
+    : path.join("bin", "realmreader");
 
 const rrpath = app.isPackaged
   ? path.join(process.resourcesPath, realmreader)
   : path.join(__dirname, "../..", realmreader);
 
-const run = (path: string): number[] => {
-  const stdout = execFileSync(rrpath, [path], { encoding: "utf-8" });
+const getRealmFilePath = (clientpath: string): string | null => {
+  const newerPath = path.join(clientpath, "client_newer_version.realm");
+  if (fs.existsSync(newerPath)) return newerPath;
 
-  const ids: number[] = [];
-  const out = stdout.split(" ");
-  
-  for (const id of out) {
-    if (Number(id) > 0) ids.push(Number(id));
-  }
+  const defaultPath = path.join(clientpath, "client.realm");
+  if (fs.existsSync(defaultPath)) return defaultPath;
 
-  return ids;
-}
+  return null;
+};
+
+const run = (realmPath: string, mode: "sets" | "collections" = "sets"): string[] => {
+  const stdout = execFileSync(rrpath, [realmPath, mode], { encoding: "utf-8" });
+  return stdout.trim().split(/\s+/).filter(Boolean);
+};
+
+export const getLazerCollectionHashes = async (): Promise<Set<string>> => {
+  const clientpath = await getSongsFolder();
+  const realmPath = getRealmFilePath(clientpath);
+  if (!realmPath) return new Set();
+
+  const hashes = run(realmPath, "collections");
+  return new Set(hashes);
+};
 
 export const loadBeatmaps = async () => {
+  const clientpath = await getSongsFolder();
+  const realmPath = getRealmFilePath(clientpath);
 
-  const clientpath = (await getSongsFolder());
-
-  const files = await fs.promises.readdir(clientpath);
-  if (!files.includes("client.realm"))
-  {
-    beatmapIds=new Set();
+  if (!realmPath) {
+    beatmapIds = new Set();
     window?.webContents.send("beatmap-count", 0);
     window?.webContents.send("beatmap-scan-complete");
     return;
   }
 
-  const ids: number[] = run(path.join(clientpath,"client.realm"));
-  beatmapIds=new Set(ids);
+  const rawIds = run(realmPath, "sets");
+  const ids: number[] = [];
+  for (const id of rawIds) {
+    if (Number(id) > 0) ids.push(Number(id));
+  }
+
+  beatmapIds = new Set(ids);
   window?.webContents.send("beatmap-count", beatmapIds.size);
   window?.webContents.send("beatmap-scan-complete");
-
 };

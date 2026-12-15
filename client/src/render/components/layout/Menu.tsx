@@ -8,8 +8,6 @@ import HistoryIcon from '@mui/icons-material/History';
 import OpenInNewIcon from '@mui/icons-material/OpenInNew';
 import classNames from 'classnames';
 
-// eslint-disable-next-line @typescript-eslint/ban-ts-comment
-// @ts-ignore
 import Logo from "../../assets/bbd.svg";
 
 interface PropTypes {
@@ -28,57 +26,31 @@ export const Menu = ({ version }: PropTypes) => {
   ];
 
   const links = [
-    { link: "https://github.com/Doruat/Lazer-Beatmap-Downloader", title: "GitHub" },
-    { link: "https://boosty.to/doruat/donate", title: "Donate" },
-  ]
+    { link: "https://github.com", title: "GitHub" },
+    { link: "https://boosty.to", title: "Donate" },
+  ];
 
   return (
-    <div
-      id="menu"
-      className="w-52 flex flex-col h-screen bg-monokai-light text-white dark:bg-monokai-dark shadow"
-    >
-      <img className="m-4" src={Logo as string} />
-      <div className="text-sm self-center items-center flex flex-col">
-        <span className="">Lazer Beatmap Downloader</span>
-        <span>by nzbasic. Fork by Doruat</span>
+    <div id="menu" className="w-52 flex flex-col h-screen bg-monokai-light text-white dark:bg-monokai-dark shadow">
+      <img className="m-4" src={Logo as string} alt="Logo" />
+      <div className="text-sm self-center items-center flex flex-col text-center px-2">
+        <span>Lazer Beatmap Downloader</span>
+        <span>by nzbasic. Fork by Dericore</span>
         <span className="text-xs">v{version}</span>
       </div>
       <div className="flex flex-col justify-between h-screen mt-4">
         <div className="flex flex-col">
           {pages.map(({ link, title, icon }) => (
-            <Link
-              key={link}
-              to={link}
-              className={classNames("font-medium text-lg py-3 text-center",
-                { "bg-monokai-dark dark:bg-monokai-light": pathname === link },
-                { "dark:hover:bg-monokai-light hover:bg-monokai-dark": pathname !== link },
-            )}>
-              <div className="flex items-center justify-between mx-4">
-                {title}
-                {icon}
-              </div>
+            <Link key={link} to={link} className={classNames("font-medium text-lg py-3 text-center", { "bg-monokai-dark dark:bg-monokai-light": pathname === link }, { "dark:hover:bg-monokai-light hover:bg-monokai-dark": pathname !== link })}>
+              <div className="flex items-center justify-between mx-4">{title}{icon}</div>
             </Link>
           ))}
           {links.map(({ link, title }) => (
-            <button
-              key={title}
-              onClick={() => window.electron.openUrl(link)}
-              className="font-medium text-lg py-3 text-center dark:hover:bg-monokai-light hover:bg-monokai-dark"
-            >
-              <div className="flex items-center justify-between mx-4">
-                {title}
-                <OpenInNewIcon />
-              </div>
+            <button key={title} onClick={() => window.electron.openUrl(link)} className="font-medium text-lg py-3 text-center dark:hover:bg-monokai-light hover:bg-monokai-dark">
+              <div className="flex items-center justify-between mx-4">{title}<OpenInNewIcon /></div>
             </button>
           ))}
         </div>
-        {/* <div
-          onClick={() => closeApp()}
-          className="flex items-center justify-between hover:bg-red-500 hover:cursor-pointer font-medium text-lg py-3 px-4"
-        >
-          <span>Exit</span>
-          <CloseIcon />
-        </div> */}
       </div>
     </div>
   );

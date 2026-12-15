@@ -9,6 +9,19 @@ export interface ChangeLogItem {
 
 export const changeLog: ChangeLogItem[] = [
   {
+    version: "2.2.0",
+    date: 1797323400,
+    changes: [
+      {
+        title: "Collections",
+        changes: [
+          "Restored the 'Download Missing Maps' feature for osu!lazer collections.",
+          "Updated realmreader to extract BeatmapCollection MD5 hashes from client.realm and client_newer_version.realm."
+        ],
+      }
+    ]
+  },
+  {
     version: "2.1.1",
     date: 1781552171,
     changes: [
@@ -133,4 +146,3 @@ export const changeLog: ChangeLogItem[] = [
     ]
   }
 ]
-

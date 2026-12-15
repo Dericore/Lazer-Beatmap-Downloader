@@ -4,13 +4,13 @@ require("dotenv").config();
 
 const packageAssetsPath = path.join(__dirname, "..", "src", "render", "assets");
 
-
 module.exports = {
   packagerConfig: {
     extraResource: [
-    "./bin"
-  ],
+      "./bin"
+    ],
     asar: true,
+    ignore: [/^\/(?!\.webpack|package\.json)/],
     icon: path.join(packageAssetsPath, "bbd.ico"),
     executableName: "lazer-beatmap-downloader",
   },
@@ -19,7 +19,7 @@ module.exports = {
       name: "@electron-forge/publisher-github",
       config: {
         repository: {
-          owner: "Doruat",
+          owner: "Dericore",
           name: "lazer-beatmap-downloader",
           authToken: process.env.GITHUB_TOKEN,
         },
@@ -31,38 +31,25 @@ module.exports = {
     {
       name: "@electron-forge/maker-squirrel",
       config: {
-        // https://js.electronforge.io/maker/squirrel/interfaces/makersquirrelconfig
         setupExe: "lazer-beatmap-downloader-setup.exe",
         setupIcon: path.join(packageAssetsPath, "bbd.ico"),
         icon: path.join(packageAssetsPath, "bbd.ico"),
         iconUrl:
-          "https://raw.githubusercontent.com/nzbasic/batch-beatmap-downloader/0d3d2a2f6754e0ba95f8470e71b82c579e0c5ee2/client/src/bbd.ico",
-        authors: "Doruat",
-
+          "https://githubusercontent.com",
+        authors: "Dericore",
       },
     },
-    // You can only build the DMG target on macOS machines.
     {
       name: "@electron-forge/maker-dmg",
       config: {
-        // https://js.electronforge.io/maker/dmg/interfaces/makerdmgconfig
         icon: path.join(packageAssetsPath, "bbd.png"),
         overwrite: true,
         name: "Lazer Beatmap Downloader", // NEEDS TO BE SHORTER THAN 27 CHARACTERS
       },
     },
-
-    // Use maker-zip to build for mac, but without customizability
-    // {
-    //   name: "@electron-forge/maker-zip",
-    //   platforms: ["darwin"],
-    //   // No config choice
-    // },
-
     {
       name: "@electron-forge/maker-deb",
       config: {
-        // https://js.electronforge.io/maker/deb/interfaces/makerdebconfig
         icon: path.join(packageAssetsPath, "bbd.png"),
       },
     },
