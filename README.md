@@ -1,4 +1,4 @@
-# Lazer Beatmap Downloader (Dericore Fork)
+# Lazer Beatmap Downloader
 
 A fork of [Doruat/Lazer-Beatmap-Downloader](https://github.com) (originally [nzbasic/batch-beatmap-downloader](https://github.com)) for mass downloading **osu!lazer** beatmaps with a query builder and collection checker.
 
