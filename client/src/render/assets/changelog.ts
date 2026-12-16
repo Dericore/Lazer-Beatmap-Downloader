@@ -9,6 +9,18 @@ export interface ChangeLogItem {
 
 export const changeLog: ChangeLogItem[] = [
   {
+    version: "2.3.15",
+    date: 1797530000,
+    changes: [
+      {
+        title: "Reliable osu!lazer Launcher",
+        changes: [
+          "Fixed osu!lazer not launching during beatmap import by using Windows ShellExecute (shell.openPath) before sending beatmap batches."
+        ]
+      }
+    ]
+  },
+  {
     version: "2.3.14",
     date: 1797520000,
     changes: [

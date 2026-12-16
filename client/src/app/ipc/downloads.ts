@@ -85,12 +85,11 @@ export const handleMoveAllDownloads = async () => {
     for (const c of candidates) { if (c && fs.existsSync(c)) { exePath = c; break; } }
   }
   if (exePath && fs.existsSync(exePath)) {
-    const launcher = spawn(exePath, [], { cwd: path.dirname(exePath), detached: true, stdio: "ignore" });
-    launcher.unref();
+    await shell.openPath(exePath);
     await new Promise(r => setTimeout(r, 4500));
     for (let i = 0; i < oszFiles.length; i += 20) {
       const batch = oszFiles.slice(i, i + 20);
-      const child = spawn(exePath, batch, { cwd: path.dirname(exePath), detached: true, stdio: "ignore" });
+      const child = spawn(exePath, batch, { cwd: path.dirname(exePath), detached: true, stdio: "ignore", windowsHide: false });
       child.unref();
       await new Promise(r => setTimeout(r, 800));
     }
