@@ -14,7 +14,9 @@ import fs from 'fs';
 import path from 'path';
 import { execFile, execFileSync } from 'child_process';
 
-const isValidOsz = (filePath: string): boolean => { try { if (!fs.existsSync(filePath)) return false; const st = fs.statSync(filePath); if (st.size <= 4096) return false; const fd = fs.openSync(filePath, "r"); const hdr = Buffer.alloc(4); fs.readSync(fd, hdr, 0, 4, 0); fs.closeSync(fd); return hdr[0] === 0x50 && hdr[1] === 0x4b && hdr[2] === 0x03 && hdr[3] === 0x04; } catch { return false; } };
+const unwrapAndValidateOsz = (filePath: string): boolean => { try { if (!fs.existsSync(filePath)) return false; const b = fs.readFileSync(filePath); const pk = b.indexOf(Buffer.from([0x50, 0x4b, 0x03, 0x04])); if (pk < 0 || b.length - pk <= 4096) return false; if (pk > 0) { let end = b.length; const cr = b.indexOf(0x0d); if (cr > 0) { const bnd = b.subarray(0, cr); const tail = b.lastIndexOf(bnd); if (tail > pk) end = tail - 2; } fs.writeFileSync(filePath, b.subarray(pk, end)); } return true; } catch { return false; } };
+
+const isValidOsz = unwrapAndValidateOsz;
 
 enum Status {
   FINISHED,

@@ -9,6 +9,19 @@ export interface ChangeLogItem {
 
 export const changeLog: ChangeLogItem[] = [
   {
+    version: "2.3.7",
+    date: 1797450000,
+    changes: [
+      {
+        title: "Multipart OSZ Unwrapping and Launcher Fix",
+        changes: [
+          "Automatically strips HTTP multipart/form-data wrappers from downloaded .osz archives so valid beatmaps never get flagged as corrupted.",
+          "Fixed osu!lazer launching by starting osu!.exe in its working directory before passing .osz batches."
+        ]
+      }
+    ]
+  },
+  {
     version: "2.3.6",
     date: 1797440000,
     changes: [
