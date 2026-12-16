@@ -1,101 +1,13 @@
-import { window } from '../../main';
+import { window } from "../../main";
 import axios from "axios";
 import { beatmapIds, getLazerCollectionHashes, loadBeatmaps } from "../beatmaps";
-
-export const addCollection = async (hashes: string[], name: string) => {
-  window?.webContents.send("error", "Auto-creating collections is not supported on osu!lazer.");
-};
-
-const sleep = (ms: number) => new Promise(resolve => setTimeout(resolve, ms));
-
-const extractSetId = (data: any): number | null => {
-  if (!data) return null;
-  const item = Array.isArray(data) ? data[0] : data;
-  if (!item) return null;
-  const setId =
-    item.beatmapset_id ??
-    item.beatmapset?.id ??
-    item.SetID ??
-    item.set_id ??
-    item.id;
-  return setId && Number(setId) > 0 ? Number(setId) : null;
-};
-
-const lookupBeatmapSetId = async (hash: string, slot: number): Promise<number | null> => {
-  const cleanHash = hash.trim().toLowerCase();
-  if (!/^[a-f0-9]{32}$/.test(cleanHash)) return null;
-
-  const headers = {
-    "User-Agent": "Lazer-Beatmap-Downloader/2.3.0 (+https://github.com)"
-  };
-
-  const mirrors = [
-    "https://" + "mirror.hinamizawa.ai/v3/osu/beatmaps/md5/" + cleanHash,
-    "https://" + "catboy.best/api/v2/md5/" + cleanHash,
-    "https://" + "osu.direct/api/v2/md5/" + cleanHash,
-    "https://" + "api.nerinyan.moe/search?md5=" + cleanHash,
-    "https://" + "mirror.nekoha.moe/api4/md5/" + cleanHash,
-  ];
-
-  // Rotate primary mirror across workers to spread load and avoid per-mirror rate limits
-  const ordered = [
-    ...mirrors.slice(slot % mirrors.length),
-    ...mirrors.slice(0, slot % mirrors.length),
-  ];
-
-  for (const url of ordered) {
-    try {
-      const res = await axios.get(url, { headers, timeout: 4000 });
-      const setId = extractSetId(res.data);
-      if (setId) return setId;
-    } catch {}
-  }
-
-  return null;
-};
-
-export const checkCollections = async () => {
-  try {
-    console.log("[Collections] Reading hashes from osu!lazer Realm...");
-    const hashSet = await getLazerCollectionHashes();
-    const collectionMapHashes = Array.from(hashSet).filter(h => /^[a-f0-9]{32}$/i.test(h.trim()));
-    console.log(`[Collections] Found ${collectionMapHashes.length} unique collection hashes.`);
-
-    if (collectionMapHashes.length === 0) {
-      window?.webContents.send("error", "No collection beatmap hashes were found in your osu!lazer database.");
-      return { ids: [], totalSize: 0, beatmapSetCount: 0 };
-    }
-
-    await loadBeatmaps();
-    console.log(`[Collections] Loaded ${beatmapIds.size} owned beatmapsets.`);
-
-    const ownedSetIds = new Set(beatmapIds);
-    const missing: number[] = [];
-    const batchSize = 30;
-    const totalBatches = Math.ceil(collectionMapHashes.length / batchSize);
-
-    for (let i = 0; i < collectionMapHashes.length; i += batchSize) {
-      const batchNum = Math.floor(i / batchSize) + 1;
-      const batch = collectionMapHashes.slice(i, i + batchSize);
-      const results = await Promise.all(
-        batch.map((hash, idx) => lookupBeatmapSetId(hash, idx))
-      );
-      for (const setId of results) {
-        if (setId && !ownedSetIds.has(setId)) {
-          ownedSetIds.add(setId);
-          missing.push(setId);
-        }
-      }
-      console.log(`[Collections] Batch ${batchNum}/${totalBatches} complete — ${missing.length} missing sets found so far.`);
-      await sleep(120);
-    }
-
-    console.log(`[Collections] Done! Total missing beatmapsets: ${missing.length}`);
-    const totalSize = missing.length * 15 * 1024 * 1024;
-    return { ids: missing, totalSize, beatmapSetCount: missing.length };
-  } catch (err) {
-    console.error("[Collections] Failed to check collections:", err);
-    window?.webContents.send("error", "Failed to read osu!lazer collections. Check your osu! folder path.");
-    return { ids: [], totalSize: 0, beatmapSetCount: 0 };
-  }
-};
+let cancelRequested = false;
+let isScanning = false;
+export const cancelCheckCollections = () => { cancelRequested = true; };
+export const addCollection = async (hashes: string[], name: string) => { window?.webContents.send("error", "Auto-creating collections is not supported on osu!lazer."); };
+const sleep = (ms: number) => new Promise(r => setTimeout(r, ms));
+const extractSetId = (d: any): number | null => { if (!d) return null; const it = Array.isArray(d) ? d[0] : d; if (!it) return null; const id = it.beatmapset_id ?? it.beatmapset?.id ?? it.SetID ?? it.set_id ?? it.id; return id && Number(id) > 0 ? Number(id) : null; };
+const queryMirror = async (url: string, headers: Record<string, string>): Promise<number> => { for (let a = 0; a < 2; a++) { try { const res = await axios.get(url, { headers, timeout: 3000 }); const id = extractSetId(res.data); if (id) return id; throw new Error("nf"); } catch (e: any) { if (e?.response?.status === 429 && a === 0) { await sleep(1000); continue; } throw e; } } throw new Error("fail"); };
+const firstResolved = (ps: Promise<number>[]): Promise<number | null> => new Promise(res => { let rej = 0; if (!ps.length) return res(null); for (const p of ps) p.then(v => res(v)).catch(() => { rej++; if (rej === ps.length) res(null); }); });
+const lookupBeatmapSetId = async (hash: string): Promise<number | null> => { const h = hash.trim().toLowerCase(); if (!/^[a-f0-9]{32}$/.test(h)) return null; const headers = { "User-Agent": "Lazer-Beatmap-Downloader/2.3.1" }; const u1 = ["https://hinamizawa.ai/v3/osu/beatmaps/md5/" + h, "https://catboy.best/api/v2/md5/" + h, "https://osu.direct/api/v2/md5/" + h]; const hit = await firstResolved(u1.map(u => queryMirror(u, headers))); if (hit) return hit; const u2 = ["https://nerinyan.moe/search?md5=" + h, "https://nekoha.moe/api4/md5/" + h]; return await firstResolved(u2.map(u => queryMirror(u, headers))); };
+export const checkCollections = async () => { if (isScanning) { window?.webContents.send("error", "Collection scan is already running."); return { ids: [], totalSize: 0, beatmapSetCount: 0 }; } isScanning = true; cancelRequested = false; try { window?.webContents.send("collection-progress", { processed: 0, total: 0, percent: 0, found: 0, status: "Reading osu!lazer Realm database..." }); console.log("[Collections] Reading hashes from osu!lazer Realm..."); const hs = await getLazerCollectionHashes(); const arr = Array.from(hs).filter(h => /^[a-f0-9]{32}$/i.test(h.trim())); console.log("[Collections] Found " + arr.length + " unique collection hashes."); if (!arr.length) { window?.webContents.send("error", "No collection beatmap hashes were found."); return { ids: [], totalSize: 0, beatmapSetCount: 0 }; } await loadBeatmaps(); const owned = new Set(beatmapIds); const missing: number[] = []; const bs = 100; for (let i = 0; i < arr.length; i += bs) { if (cancelRequested) { console.log("[Collections] Cancelled early at " + i + "/" + arr.length); break; } const batch = arr.slice(i, i + bs); const res = await Promise.all(batch.map(h => lookupBeatmapSetId(h))); for (const id of res) { if (id && !owned.has(id)) { owned.add(id); missing.push(id); } } const proc = Math.min(i + batch.length, arr.length); const pct = Math.round((proc / arr.length) * 100); window?.webContents.send("collection-progress", { processed: proc, total: arr.length, percent: pct, found: missing.length, status: "Scanning collections (" + proc.toLocaleString() + " / " + arr.length.toLocaleString() + " hashes)..." }); console.log("[Collections] " + pct + "% (" + proc + "/" + arr.length + ") - " + missing.length + " missing sets found."); } return { ids: missing, totalSize: missing.length * 15 * 1024 * 1024, beatmapSetCount: missing.length }; } catch (err) { console.error(err); window?.webContents.send("error", "Failed to read osu!lazer collections."); return { ids: [], totalSize: 0, beatmapSetCount: 0 }; } finally { isScanning = false; } };

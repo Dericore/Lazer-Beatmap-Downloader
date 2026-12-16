@@ -48,3 +48,6 @@ export const handleListenForDownloads = (callback: (downloads: ReportedDownloadS
 export const handleMoveAllDownloads = () => {
   return ipcRenderer.invoke("move-all-downloads") as Promise<void>
 };
+
+export const handleCancelCheckCollections = () => ipcRenderer.invoke("cancel-check-collections") as Promise<void>;
+export const handleListenForCollectionProgress = (cb: (p: any) => void) => { ipcRenderer.removeAllListeners("collection-progress"); ipcRenderer.on("collection-progress", (_e, p) => cb(p)); };

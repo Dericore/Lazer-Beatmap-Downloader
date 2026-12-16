@@ -1,3 +1,4 @@
+import { cancelCheckCollections } from "../collection/collection";
 import { app, ipcMain } from "electron";
 import { loadClientId, loadDownloads } from "../download/settings";
 import {
@@ -105,3 +106,5 @@ ipcMain.handle("check-collections", (e, ...args) => {
   return handleCheckCollections();
 });
 
+
+ipcMain.handle("cancel-check-collections", () => cancelCheckCollections());

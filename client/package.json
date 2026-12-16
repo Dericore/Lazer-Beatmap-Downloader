@@ -1,12 +1,11 @@
 {
   "name": "lazer-beatmap-downloader",
   "productName": "Lazer Beatmap Downloader",
-  "version": "2.3.0",
+  "version": "2.3.1",
   "description": "A way to mass download osu! beatmaps with a user friendly query builder.",
-   "main": ".webpack/main",
+  "main": ".webpack/main",
   "repository": "Dericore/Lazer-Beatmap-Downloader",
   "build": {
-
     "appId": "com.dericore.lbd",
     "asar": true,
     "asarUnpack": [
@@ -21,7 +20,9 @@
       {
         "from": "bin/",
         "to": "bin/",
-        "filter": ["**/*"]
+        "filter": [
+          "**/*"
+        ]
       }
     ]
   },
