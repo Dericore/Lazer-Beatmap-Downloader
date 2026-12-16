@@ -87,7 +87,7 @@ export const handleMoveAllDownloads = async () => {
   if (exePath && fs.existsSync(exePath)) {
     const launcher = spawn(exePath, [], { cwd: path.dirname(exePath), detached: true, stdio: "ignore" });
     launcher.unref();
-    await new Promise(r => setTimeout(r, 2500));
+    await new Promise(r => setTimeout(r, 4500));
     for (let i = 0; i < oszFiles.length; i += 20) {
       const batch = oszFiles.slice(i, i + 20);
       const child = spawn(exePath, batch, { cwd: path.dirname(exePath), detached: true, stdio: "ignore" });

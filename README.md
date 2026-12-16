@@ -2,7 +2,7 @@
 
 Mass-download osu!lazer beatmaps and missing collections across multiple mirrors.
 
-## Features (v2.3.13)
+## Features (v2.3.14)
 - **5-Mirror Cascade:** Bulk database + parallel MD5 lookups and automatic `.osz` failover across 5 mirrors (including graveyard maps).
 - **Live Progress Bar & Cancel:** Real-time scan progress that persists across tabs with a `Stop & Use Found Sets` button.
 - **File Validation & One-Click Retry:** Verifies `.osz` archives during download, moves broken files to `Failed`, and adds a `Retry Failed Maps` button.
@@ -11,5 +11,6 @@ Mass-download osu!lazer beatmaps and missing collections across multiple mirrors
 
 ## Downloads
 Grab the latest Windows installer or portable zip on the [Releases](../../releases) page:
-- `Lazer Beatmap Downloader Setup 2.3.13.exe`
-- `Lazer-Beatmap-Downloader-2.3.13-win-portable.zip`
+- `Lazer Beatmap Downloader Setup 2.3.14.exe`
+- `Lazer-Beatmap-Downloader-2.3.14-win-portable.zip`
+

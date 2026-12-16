@@ -9,6 +9,18 @@ export interface ChangeLogItem {
 
 export const changeLog: ChangeLogItem[] = [
   {
+    version: "2.3.14",
+    date: 1797520000,
+    changes: [
+      {
+        title: "Import Timing Polish",
+        changes: [
+          "Increased osu!lazer cold-start import delay from 2.5s to 4.5s so beatmap batches import on the first click."
+        ]
+      }
+    ]
+  },
+  {
     version: "2.3.13",
     date: 1797510000,
     changes: [
