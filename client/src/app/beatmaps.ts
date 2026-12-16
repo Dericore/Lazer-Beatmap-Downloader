@@ -18,16 +18,27 @@ const rrpath = app.isPackaged
 
 const getRealmFilePath = (clientpath: string): string | null => {
   const newerPath = path.join(clientpath, "client_newer_version.realm");
-  if (fs.existsSync(newerPath)) return newerPath;
-
   const defaultPath = path.join(clientpath, "client.realm");
-  if (fs.existsSync(defaultPath)) return defaultPath;
+
+  const hasNewer = fs.existsSync(newerPath);
+  const hasDefault = fs.existsSync(defaultPath);
+
+  if (hasNewer && hasDefault) {
+    return fs.statSync(newerPath).mtimeMs >= fs.statSync(defaultPath).mtimeMs
+      ? newerPath
+      : defaultPath;
+  }
+  if (hasNewer) return newerPath;
+  if (hasDefault) return defaultPath;
 
   return null;
 };
 
 const run = (realmPath: string, mode: "sets" | "collections" = "sets"): string[] => {
-  const stdout = execFileSync(rrpath, [realmPath, mode], { encoding: "utf-8" });
+  const stdout = execFileSync(rrpath, [realmPath, mode], {
+    encoding: "utf-8",
+    maxBuffer: 1024 * 1024 * 50,
+  });
   return stdout.trim().split(/\s+/).filter(Boolean);
 };
 

@@ -9,13 +9,39 @@ export interface ChangeLogItem {
 
 export const changeLog: ChangeLogItem[] = [
   {
+    version: "2.3.0",
+    date: 1797378000,
+    changes: [
+      {
+        title: "Multi-Mirror Cascade",
+        changes: [
+          "Added 5-mirror rotation and failover (hinamizawa.ai, catboy.best, osu.direct, nerinyan.moe, and nekoha.moe) for collection MD5 lookups to eliminate rate limits and detect unranked/graveyard beatmapsets.",
+          "Added automatic 5-mirror .osz download fallback in DownloadController so graveyard and DMCA-removed maps download seamlessly when unavailable on the primary server."
+        ],
+      }
+    ]
+  },
+  {
+    version: "2.2.2",
+    date: 1797371520,
+    changes: [
+      {
+        title: "Database Safety & Collections",
+        changes: [
+          "Fixed realmreader to copy the osu!lazer Realm database to a temporary folder and open it strictly read-only (IsReadOnly = true), preventing any lock or corruption of the live database.",
+          "Fixed Check Collections not scanning collection hashes due to iterating a Set instead of an Array."
+        ],
+      }
+    ]
+  },
+  {
     version: "2.2.1",
     date: 1797367920,
     changes: [
       {
         title: "Collections",
         changes: [
-          "Fixed Missing Maps collection checking by resolving beatmap MD5 hashes via public mirror APIs (mirror.hinamizawa.ai and catboy.best).",
+          "Fixed Missing Maps collection checking by resolving beatmap MD5 hashes via public mirror APIs.",
         ],
       },
       {

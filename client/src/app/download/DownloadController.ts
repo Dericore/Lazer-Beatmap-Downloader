@@ -123,7 +123,6 @@ export class DownloadController {
 
     for (const result of results) {
       if (result === Status.FINISHED) {
-        // this prevents failed downloads not adding to the progress bar
         this.status.totalProgress = this.status.totalSize;
         emitStatus()
       }
@@ -196,24 +195,68 @@ export class DownloadController {
     return this.toDownload.shift()
   }
 
+  private async downloadFromFallbackMirrors(setId: number, downloadDir: string): Promise<number> {
+    const headers = {
+      "User-Agent": "Lazer-Beatmap-Downloader/2.3.0 (+https://github.com)"
+    };
+    const mirrorUrls = [
+      "https://" + "mirror.hinamizawa.ai/api/v1/hinai/d/" + setId,
+      "https://" + "catboy.best/d/" + setId,
+      "https://" + "osu.direct/api/d/" + setId,
+      "https://" + "api.nerinyan.moe/d/" + setId,
+      "https://" + "mirror.nekoha.moe/api4/download/" + setId,
+    ];
+
+    const outFile = path.join(downloadDir, `${setId}.osz`);
+
+    for (const url of mirrorUrls) {
+      try {
+        const res = await axios.get(url, {
+          headers,
+          responseType: "arraybuffer",
+          timeout: 30000,
+          maxRedirects: 5,
+        });
+        const buf = Buffer.from(res.data);
+        // Verify valid ZIP/OSZ signature (PK\x03\x04) and minimum size > 4 KB
+        if (buf.length > 4096 && buf[0] === 0x50 && buf[1] === 0x4b) {
+          fs.writeFileSync(outFile, buf);
+          console.log(`[Download] Downloaded set ${setId} via fallback mirror: ${url}`);
+          return buf.length;
+        }
+      } catch {}
+    }
+
+    throw new Error(`All mirrors failed for beatmapset ${setId}`);
+  }
+
   private async downloadBeatmapSet(index: number): Promise<Status | (() => Promise<void>)> {
     if (shouldBeClosed) return Status.PAUSED
     if (this.status.paused) return Status.PAUSED
 
     const setId = this.getNextSetId()
     if (setId === undefined) return Status.FINISHED
-    const path = await getDownloadPath()
+    const downloadDir = await getDownloadPath()
 
     try {
       const before = new Date();
-      const res = await this.ipc.download(setId.toString(), path, index)
+      let fileSize = 0;
+
+      try {
+        const res = await this.ipc.download(setId.toString(), downloadDir, index);
+        fileSize = res.Size;
+      } catch {
+        console.log(`[Download] Primary server failed for ${setId}, trying fallback mirrors...`);
+        fileSize = await this.downloadFromFallbackMirrors(setId, downloadDir);
+      }
+
       const after = new Date();
       const difference = after.getTime() - before.getTime();
 
       beatmapIds.add(setId);
       this.status.completed.push(setId);
-      this.status.totalProgress += res.Size;
-      this.downloadedSinceResume += res.Size
+      this.status.totalProgress += fileSize;
+      this.downloadedSinceResume += fileSize;
 
       const speed = this.getDownloadSpeed()
       this.status.speed = speed

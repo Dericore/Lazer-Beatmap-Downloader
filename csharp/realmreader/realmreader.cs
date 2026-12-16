@@ -5,43 +5,66 @@ using System.IO;
 using System;
 using System.Linq;
 
-var path = Path.GetFullPath(args[0]);
+var sourcePath = Path.GetFullPath(args[0]);
 var mode = args.Length > 1 ? args[1] : "sets";
 
-ulong sv = 51;
-while (true)
-{
-    var config = new RealmConfiguration(path)
-    {
-        SchemaVersion = sv
-    };
-    try
-    {
-        var realm = Realm.GetInstance(config);
+var tempDir = Path.Combine(Path.GetTempPath(), "lbd-realm-" + Guid.NewGuid().ToString("N"));
+Directory.CreateDirectory(tempDir);
+var tempPath = Path.Combine(tempDir, Path.GetFileName(sourcePath));
 
-        if (mode == "collections")
+try
+{
+    using (var src = new FileStream(sourcePath, FileMode.Open, FileAccess.Read, FileShare.ReadWrite | FileShare.Delete))
+    using (var dst = new FileStream(tempPath, FileMode.Create, FileAccess.Write, FileShare.None))
+    {
+        src.CopyTo(dst);
+    }
+
+    ulong sv = 40;
+    while (sv <= 100)
+    {
+        var config = new RealmConfiguration(tempPath)
         {
-            var cols = realm.All<BeatmapCollection>().AsEnumerable();
-            foreach (var col in cols)
+            SchemaVersion = sv,
+            IsReadOnly = true
+        };
+        try
+        {
+            using var realm = Realm.GetInstance(config);
+
+            if (mode == "collections")
             {
-                foreach (var hash in col.BeatmapMD5Hashes)
+                var cols = realm.All<BeatmapCollection>().AsEnumerable();
+                foreach (var col in cols)
                 {
-                    Console.Write(hash + " ");
+                    foreach (var hash in col.BeatmapMD5Hashes)
+                    {
+                        Console.Write(hash + " ");
+                    }
                 }
             }
-        }
-        else
-        {
-            var bms = realm.All<BeatmapSetInfo>().AsEnumerable();
-            foreach (var bm in bms)
+            else
             {
-                Console.Write(bm.OnlineID + " ");
+                var bms = realm.All<BeatmapSetInfo>().AsEnumerable();
+                foreach (var bm in bms)
+                {
+                    Console.Write(bm.OnlineID + " ");
+                }
             }
+            break;
         }
-        break;
+        catch
+        {
+            sv++;
+        }
     }
-    catch
+}
+finally
+{
+    try
     {
-        sv++;
+        if (Directory.Exists(tempDir))
+            Directory.Delete(tempDir, true);
     }
+    catch { }
 }
