@@ -9,6 +9,18 @@ export interface ChangeLogItem {
 
 export const changeLog: ChangeLogItem[] = [
   {
+    version: "2.3.13",
+    date: 1797510000,
+    changes: [
+      {
+        title: "Mirror Failover and Retry Fix",
+        changes: [
+          "Fixed DownloadController to validate primary .osz downloads and bypass the primary server during Retry Failed Maps so mirror failover always triggers."
+        ]
+      }
+    ]
+  },
+  {
     version: "2.3.12",
     date: 1797500000,
     changes: [

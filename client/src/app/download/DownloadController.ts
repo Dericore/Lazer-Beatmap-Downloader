@@ -252,7 +252,10 @@ export class DownloadController {
       let fileSize = 0;
 
       try {
+        if (this.mirrorsOnly) throw new Error("Mirrors only");
         const res = await this.ipc.download(setId.toString(), downloadDir, index);
+        const outPath = path.join(downloadDir, `${setId}.osz`);
+        if (!isValidOsz(outPath)) { try { if (fs.existsSync(outPath)) fs.unlinkSync(outPath); } catch {} throw new Error("Invalid OSZ"); }
         fileSize = res.Size;
       } catch {
         console.log(`[Download] Primary server failed for ${setId}, trying fallback mirrors...`);
