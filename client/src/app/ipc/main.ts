@@ -5,7 +5,7 @@ import {
   handleCreateDownload,
   handleDeleteDownload,
   handleGetDownloadsStatus,
-  handleMoveAllDownloads,
+  handleMoveAllDownloads, handleRetryFailedDownloads,
   handlePauseDownload,
   handlePauseDownloads,
   handleResumeDownload,
@@ -110,3 +110,5 @@ ipcMain.handle("check-collections", (e, ...args) => {
 ipcMain.handle("cancel-check-collections", () => cancelCheckCollections());
 
 ipcMain.handle("get-collection-scan-status", () => getCollectionScanStatus());
+
+ipcMain.handle("retry-failed-downloads", () => handleRetryFailedDownloads());

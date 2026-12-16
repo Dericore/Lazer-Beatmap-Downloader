@@ -89,7 +89,7 @@ export const handleResetTempPath = () => settings.unset("tempPath");
 export const handleGetTempData = async () => {
   const tempPath = await getTempPath();
   const tempAuto = await settings.get("autoTemp") as boolean
-  const files = tempPath ? await fs.promises.readdir(tempPath) : []
+  const files = tempPath && fs.existsSync(tempPath) ? await fs.promises.readdir(tempPath) : []; const failedDir = tempPath ? require("path").join(tempPath, "Failed") : ""; const failedFiles = failedDir && fs.existsSync(failedDir) ? await fs.promises.readdir(failedDir) : [];
   const valid = true;
 
   return {
@@ -97,7 +97,7 @@ export const handleGetTempData = async () => {
     enabled: true,
     path: tempPath,
     auto: tempAuto??false,
-    count: files.filter(file => file.endsWith(".osz")).length,
+    count: files.filter(file => file.toLowerCase().endsWith(".osz")).length, failedCount: failedFiles.filter(file => /^\d+\.osz$/i.test(file)).length,
   };
 };
 

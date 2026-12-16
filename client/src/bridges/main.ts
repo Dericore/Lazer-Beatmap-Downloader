@@ -8,7 +8,7 @@ import {
   handleDeleteDownload,
   handleGetDownloadsStatus,
   handleListenForDownloads,
-  handleMoveAllDownloads,
+  handleMoveAllDownloads, handleRetryFailedDownloads,
   handlePauseDownload,
   handlePauseDownloads,
   handleResumeDownload,
@@ -76,7 +76,7 @@ export const electronBridge = {
   checkCollections: handleCheckCollections, cancelCheckCollections: handleCancelCheckCollections, getCollectionScanStatus: handleGetCollectionScanStatus, listenForCollectionComplete: handleListenForCollectionComplete, listenForCollectionProgress: handleListenForCollectionProgress,
   getTempData: handleGetTempData,
   resetTempPath: handleResetTempPath,
-  moveTempDownloads: handleMoveAllDownloads,
+  moveTempDownloads: handleMoveAllDownloads, retryFailedDownloads: handleRetryFailedDownloads,
 
   listenForDownloads: handleListenForDownloads,
   listenForErrors: handleListenForErrors,

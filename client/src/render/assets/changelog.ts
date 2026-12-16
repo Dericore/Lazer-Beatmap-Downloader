@@ -9,6 +9,18 @@ export interface ChangeLogItem {
 
 export const changeLog: ChangeLogItem[] = [
   {
+    version: "2.3.5",
+    date: 1797430000,
+    changes: [
+      {
+        title: "Failed Map Recovery",
+        changes: [
+          "Added a one-click Retry Failed Maps button to the Downloads Folder panel to automatically re-queue corrupted or failed beatmapsets from the Failed folder across all 5 mirrors."
+        ]
+      }
+    ]
+  },
+  {
     version: "2.3.4",
     date: 1797420000,
     changes: [

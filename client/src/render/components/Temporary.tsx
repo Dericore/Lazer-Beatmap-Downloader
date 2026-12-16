@@ -6,7 +6,7 @@ import { Tooltip } from './util/Tooltip';
 
 export const Temporary = () => {
   const [temp, setTemp] = useState(true);
-  const [tempCount, setTempCount] = useState(0);
+  const [tempCount, setTempCount] = useState(0); const [failedCount, setFailedCount] = useState(0);
   const [tempPath, setTempPath] = useState("");
   const [tempAuto, setTempAuto] = useState(false);
   const [moving, setMoving] = useState(false);
@@ -17,7 +17,7 @@ export const Temporary = () => {
     window.electron.getTempData().then((data) => {
       setTemp(data.enabled);
       setTempPath(data.path);
-      setTempCount(data.count);
+      setTempCount(data.count); setFailedCount((data as any).failedCount ?? 0);
       setTempValid(data.valid)
       setTempAuto(data.auto);
     });
@@ -72,7 +72,12 @@ export const Temporary = () => {
           </span>
           <Switch checked={tempAuto} onChange={handleSetTempAuto} />
         </div>
-      <Button disabled={tempCount === 0 || moving} onClick={handleMoveDownloads}>{moving ? "Launching osu!..." : `Launch osu! and import beatmaps (${tempCount})`}</Button>
+      <div className="flex gap-2">
+        <Button disabled={tempCount === 0 || moving} onClick={handleMoveDownloads}>{moving ? "Launching osu!..." : `Launch osu! and import beatmaps (${tempCount})`}</Button>
+        {failedCount > 0 && (
+          <Button onClick={() => window.electron.retryFailedDownloads().then(() => updateData())}>Retry Failed Maps ({failedCount})</Button>
+        )}
+      </div>
     </div>
   );
 };

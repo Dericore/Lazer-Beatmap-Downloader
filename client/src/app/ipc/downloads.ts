@@ -97,3 +97,21 @@ export const handleMoveAllDownloads = async () => {
     child.unref();
   }
 };
+
+export const handleRetryFailedDownloads = async () => {
+  const { window } = require("../../main");
+  const tempPath = await getTempPath();
+  const failedDir = tempPath ? path.join(tempPath, "Failed") : "";
+  if (!failedDir || !fs.existsSync(failedDir)) return 0;
+  const raw = (await fs.promises.readdir(failedDir)).filter((f: string) => /^\d+\.osz$/i.test(f));
+  const ids: number[] = [];
+  for (const f of raw) {
+    const id = Number(f.replace(/\.osz$/i, ""));
+    if (id > 0) ids.push(id);
+    try { await fs.promises.unlink(path.join(failedDir, f)); } catch {}
+  }
+  if (!ids.length) return 0;
+  const download = createDownload(uuid(), ids, ids.length * 15 * 1024 * 1024, true, [], "");
+  download.resume();
+  return ids.length;
+};
