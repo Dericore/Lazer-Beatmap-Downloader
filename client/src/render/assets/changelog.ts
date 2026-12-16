@@ -9,6 +9,18 @@ export interface ChangeLogItem {
 
 export const changeLog: ChangeLogItem[] = [
   {
+    version: "2.3.8",
+    date: 1797460000,
+    changes: [
+      {
+        title: "Direct Mirror Recovery",
+        changes: [
+          "Fixed Retry Failed Maps and fallback mirror downloads by bypassing the failing primary server, fixing TLS compatibility, and prioritizing catboy.best, osu.direct, nerinyan.moe, and nekoha.moe."
+        ]
+      }
+    ]
+  },
+  {
     version: "2.3.7",
     date: 1797450000,
     changes: [
