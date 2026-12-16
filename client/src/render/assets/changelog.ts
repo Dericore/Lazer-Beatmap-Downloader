@@ -9,6 +9,19 @@ export interface ChangeLogItem {
 
 export const changeLog: ChangeLogItem[] = [
   {
+    version: "2.3.6",
+    date: 1797440000,
+    changes: [
+      {
+        title: "Bug Fixes",
+        changes: [
+          "Fixed valid .osz beatmap archives being falsely flagged as corrupted during import.",
+          "Fixed negative Remaining Downloads counters and prevented duplicate clicks on Retry Failed Maps."
+        ]
+      }
+    ]
+  },
+  {
     version: "2.3.5",
     date: 1797430000,
     changes: [

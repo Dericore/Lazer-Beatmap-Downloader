@@ -63,7 +63,7 @@ export const handleMoveAllDownloads = async () => {
     const full = path.join(tempPath, f);
     try {
       const buf = await fs.promises.readFile(full);
-      if (buf.length > 4096 && buf[0] === 0x50 && buf[1] === 0x4b && buf.includes(Buffer.from(".osu"))) {
+      if (buf.length > 4096 && buf[0] === 0x50 && buf[1] === 0x4b && buf[2] === 0x03 && buf[3] === 0x04) {
         oszFiles.push(full);
       } else {
         if (!fs.existsSync(failedDir)) await fs.promises.mkdir(failedDir, { recursive: true });

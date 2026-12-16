@@ -6,7 +6,7 @@ import { Tooltip } from './util/Tooltip';
 
 export const Temporary = () => {
   const [temp, setTemp] = useState(true);
-  const [tempCount, setTempCount] = useState(0); const [failedCount, setFailedCount] = useState(0);
+  const [tempCount, setTempCount] = useState(0); const [failedCount, setFailedCount] = useState(0); const [retrying, setRetrying] = useState(false);
   const [tempPath, setTempPath] = useState("");
   const [tempAuto, setTempAuto] = useState(false);
   const [moving, setMoving] = useState(false);
@@ -75,7 +75,7 @@ export const Temporary = () => {
       <div className="flex gap-2">
         <Button disabled={tempCount === 0 || moving} onClick={handleMoveDownloads}>{moving ? "Launching osu!..." : `Launch osu! and import beatmaps (${tempCount})`}</Button>
         {failedCount > 0 && (
-          <Button onClick={() => window.electron.retryFailedDownloads().then(() => updateData())}>Retry Failed Maps ({failedCount})</Button>
+          <Button disabled={retrying} onClick={() => { setRetrying(true); window.electron.retryFailedDownloads().then(() => { updateData(); setRetrying(false); }); }}>{retrying ? "Retrying..." : `Retry Failed Maps (${failedCount})`}</Button>
         )}
       </div>
     </div>

@@ -61,7 +61,7 @@ export const DownloadSummary: React.FC<PropTypes> = ({ status }) => {
 
   const [remaining, finished] = useMemo(() => {
     const { all, completed, failed, skipped } = status;
-    const remaining = all - completed - skipped - failed;
+    const remaining = Math.max(0, all - completed - skipped - failed);
     const finished = remaining === 0
     return [remaining, finished]
   }, [status])

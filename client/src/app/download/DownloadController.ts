@@ -14,7 +14,7 @@ import fs from 'fs';
 import path from 'path';
 import { execFile, execFileSync } from 'child_process';
 
-const isValidOsz = (filePath: string): boolean => { try { if (!fs.existsSync(filePath)) return false; const buf = fs.readFileSync(filePath); return buf.length > 4096 && buf[0] === 0x50 && buf[1] === 0x4b && buf.includes(Buffer.from(".osu")); } catch { return false; } };
+const isValidOsz = (filePath: string): boolean => { try { if (!fs.existsSync(filePath)) return false; const st = fs.statSync(filePath); if (st.size <= 4096) return false; const fd = fs.openSync(filePath, "r"); const hdr = Buffer.alloc(4); fs.readSync(fd, hdr, 0, 4, 0); fs.closeSync(fd); return hdr[0] === 0x50 && hdr[1] === 0x4b && hdr[2] === 0x03 && hdr[3] === 0x04; } catch { return false; } };
 
 enum Status {
   FINISHED,
@@ -256,7 +256,7 @@ export class DownloadController {
       const difference = after.getTime() - before.getTime();
 
       beatmapIds.add(setId);
-      this.status.completed.push(setId);
+      if (!this.status.completed.includes(setId)) this.status.completed.push(setId);
       this.status.totalProgress += fileSize;
       this.downloadedSinceResume += fileSize;
 
@@ -270,7 +270,7 @@ export class DownloadController {
         Time: difference / Math.max(this.concurrentDownloads, 1)
       } as BeatmapDownloadV2);
     } catch (err) {
-      this.status.failed.push(setId);
+      if (!this.status.failed.includes(setId)) this.status.failed.push(setId);
 
       if (err instanceof Error) {
         this.handleServerError(err)

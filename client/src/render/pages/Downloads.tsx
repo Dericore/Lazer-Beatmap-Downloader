@@ -16,7 +16,7 @@ export const Downloads = () => {
     for (const download of downloads) {
       maps += download.all;
       if (download.speed && !download.paused) speed += download.speed;
-      remaining += download.all - download.completed - download.failed - download.skipped;
+      remaining += Math.max(0, download.all - download.completed - download.failed - download.skipped);
     }
 
     const progress = maps === 0 ? 0 : (maps - remaining) / maps
