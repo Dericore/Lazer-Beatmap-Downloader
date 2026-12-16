@@ -9,6 +9,21 @@ export interface ChangeLogItem {
 
 export const changeLog: ChangeLogItem[] = [
   {
+    version: "2.3.2",
+    date: 1797400000,
+    changes: [
+      {
+        title: "Collections and Importing",
+        changes: [
+          "Added bulk hash resolution via the main beatmap database plus 5-mirror cascade fallback so full collections resolve accurately.",
+          "Fixed Launch osu! and import beatmaps and Auto-Import by auto-detecting osu!.exe and passing .osz files directly in batches.",
+          "Added a live .osz beatmap counter to the Downloads Folder panel.",
+          "Persisted collection scan progress across tab switches so returning to Home restores the active progress bar."
+        ]
+      }
+    ]
+  },
+  {
     version: "2.3.0",
     date: 1797378000,
     changes: [
