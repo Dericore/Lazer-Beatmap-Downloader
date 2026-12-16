@@ -9,6 +9,19 @@ export interface ChangeLogItem {
 
 export const changeLog: ChangeLogItem[] = [
   {
+    version: "2.3.10",
+    date: 1797480000,
+    changes: [
+      {
+        title: "Multipart OSZ Recovery and UI Polish",
+        changes: [
+          "Fixed Retry Failed Maps and Launch osu! and import beatmaps so multipart/form-data .osz archives unwrap cleanly into valid ZIPs without false import failures.",
+          "Matched the live Status readout text size in the Downloads Folder panel to the collection progress readout."
+        ]
+      }
+    ]
+  },
+  {
     version: "2.3.9",
     date: 1797470000,
     changes: [

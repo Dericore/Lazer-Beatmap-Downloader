@@ -1,46 +1,48 @@
-import { beatmapIds } from '../beatmaps';
-import { createDownload, deleteDownload, getDownloadsStatus, resumeDownload, resumeDownloads, pauseDownloads, pauseDownload as pause, convertStatus } from './../download/downloads';
-import { E, serverUri } from './main';
-import { currentQueryResult, currentDownloadDetails } from './query';
-import { v4 as uuid } from 'uuid'
-import axios from 'axios';
-import { DownloadStartV2 } from '../../models/api-v2';
-import { clientId } from '../download/settings';
-import { getAltPath, getSongsFolder, getTempPath } from '../settings';
-import fs from 'fs';
-import path from 'path';
-import { execFile } from 'child_process';
+import { beatmapIds } from "../beatmaps";
+import { createDownload, deleteDownload, getDownloadsStatus, resumeDownload, resumeDownloads, pauseDownloads, pauseDownload as pause, convertStatus } from "./../download/downloads";
+import { E, serverUri } from "./main";
+import { currentQueryResult, currentDownloadDetails } from "./query";
+import { v4 as uuid } from "uuid";
+import axios from "axios";
+import { DownloadStartV2 } from "../../models/api-v2";
+import { clientId } from "../download/settings";
+import { getAltPath, getTempPath } from "../settings";
+import fs from "fs";
+import path from "path";
+import { spawn } from "child_process";
+import { shell } from "electron";
+import { window } from "../../main";
+
+const unwrapOszBuffer = (b: Buffer): Buffer | null => {
+  const pk = b.indexOf(Buffer.from([0x50, 0x4b, 0x03, 0x04]));
+  if (pk < 0 || b.length - pk <= 4096) return null;
+  if (pk === 0) return b;
+  let end = b.length;
+  const cr = b.indexOf(0x0d);
+  if (cr > 0) {
+    const bnd = b.subarray(0, cr);
+    const tail = b.lastIndexOf(bnd);
+    if (tail > pk) end = tail - 2;
+  }
+  return b.subarray(pk, end);
+};
 
 export const handleStartDownload = async (event: E, force: boolean, collectionName: string) => {
   const { totalSize, totalSizeForce } = currentDownloadDetails;
   const size = force ? totalSizeForce : totalSize;
-
-  const id = currentQueryResult.Id
-  const ids = currentQueryResult.SetIds.filter(setId => {
-    if (force) return true;
-    return !beatmapIds.has(setId);
-  })
-
-  await axios.post(`${serverUri}/v2/metrics/download/start`, {
-    Client: clientId,
-    Id: id,
-    SizeRemoved: totalSizeForce - size,
-  } as DownloadStartV2)
-
-  const download = createDownload(id, ids, size, force, currentQueryResult.Hashes, collectionName)
-  download.resume()
+  const id = currentQueryResult.Id;
+  const ids = currentQueryResult.SetIds.filter(setId => force ? true : !beatmapIds.has(setId));
+  await axios.post(`${serverUri}/v2/metrics/download/start`, { Client: clientId, Id: id, SizeRemoved: totalSizeForce - size } as DownloadStartV2);
+  const download = createDownload(id, ids, size, force, currentQueryResult.Hashes, collectionName);
+  download.resume();
 };
 
 export const handleCreateDownload = (event: E, ids: number[], size: number, force: boolean, hashes: string[], collectionName: string) => {
-  const id = uuid();
-  const download = createDownload(id, ids, size, force, hashes, collectionName)
-  download.resume()
-}
-
-export const handleGetDownloadsStatus = () => {
-  return getDownloadsStatus().map(convertStatus);
+  const download = createDownload(uuid(), ids, size, force, hashes, collectionName);
+  download.resume();
 };
 
+export const handleGetDownloadsStatus = () => getDownloadsStatus().map(convertStatus);
 export const handleResumeDownload = (event: E, downloadId: string) => resumeDownload(downloadId);
 export const handleResumeDownloads = resumeDownloads;
 export const handlePauseDownload = (event: E, downloadId: string) => pause(downloadId);
@@ -48,22 +50,22 @@ export const handlePauseDownloads = pauseDownloads;
 export const handleDeleteDownload = (event: E, downloadId: string) => deleteDownload(downloadId);
 
 export const handleMoveAllDownloads = async () => {
-  const { spawn } = require("child_process");
-  const { window } = require("../../main");
   const tempPath = await getTempPath();
   if (!tempPath || !fs.existsSync(tempPath)) {
     window?.webContents.send("error", "Downloads folder is not set or does not exist.");
     return;
   }
-  const rawFiles = (await fs.promises.readdir(tempPath)).filter((f: string) => f.toLowerCase().endsWith(".osz"));
+  const rawFiles = (await fs.promises.readdir(tempPath)).filter(f => f.toLowerCase().endsWith(".osz"));
   const oszFiles: string[] = [];
   let failedCount = 0;
   const failedDir = path.join(tempPath, "Failed");
   for (const f of rawFiles) {
     const full = path.join(tempPath, f);
     try {
-      const buf = await fs.promises.readFile(full);
-      if (buf.length > 4096 && buf[0] === 0x50 && buf[1] === 0x4b && buf[2] === 0x03 && buf[3] === 0x04) {
+      const rawBuf = await fs.promises.readFile(full);
+      const cleanBuf = unwrapOszBuffer(rawBuf);
+      if (cleanBuf) {
+        if (cleanBuf.length !== rawBuf.length) await fs.promises.writeFile(full, cleanBuf);
         oszFiles.push(full);
       } else {
         if (!fs.existsSync(failedDir)) await fs.promises.mkdir(failedDir, { recursive: true });
@@ -72,29 +74,28 @@ export const handleMoveAllDownloads = async () => {
       }
     } catch {}
   }
-  if (failedCount > 0) {
-    window?.webContents.send("error", "Moved " + failedCount + " corrupted .osz file(s) to Failed folder.");
-  }
+  if (failedCount > 0) window?.webContents.send("error", `Moved ${failedCount} corrupted .osz file(s) to Failed folder.`);
   if (!oszFiles.length) {
-    window?.webContents.send("error", "No .osz beatmap files found in Downloads folder.");
+    window?.webContents.send("error", "No valid .osz beatmap files found in Downloads folder.");
     return;
   }
   let exePath = await getAltPath();
   if (!exePath || !fs.existsSync(exePath)) {
-    const candidates = [
-      path.join(process.env.LOCALAPPDATA || "", "osulazer", "osu!.exe"),
-      path.join(process.env.LOCALAPPDATA || "", "Programs", "osu!lazer", "osu!.exe"),
-    ];
+    const candidates = [path.join(process.env.LOCALAPPDATA || "", "osulazer", "osu!.exe"), path.join(process.env.LOCALAPPDATA || "", "Programs", "osu!lazer", "osu!.exe")];
     for (const c of candidates) { if (c && fs.existsSync(c)) { exePath = c; break; } }
   }
-  if (!exePath || !fs.existsSync(exePath)) {
-    window?.webContents.send("error", "Could not find osu!.exe. Set your osu! Executable Path in Settings.");
-    return;
-  }
-  for (let i = 0; i < oszFiles.length; i += 50) {
-    const batch = oszFiles.slice(i, i + 50);
-    const child = spawn(exePath, batch, { detached: true, stdio: "ignore" });
-    child.unref();
+  if (exePath && fs.existsSync(exePath)) {
+    const launcher = spawn(exePath, [], { cwd: path.dirname(exePath), detached: true, stdio: "ignore" });
+    launcher.unref();
+    await new Promise(r => setTimeout(r, 2500));
+    for (let i = 0; i < oszFiles.length; i += 20) {
+      const batch = oszFiles.slice(i, i + 20);
+      const child = spawn(exePath, batch, { cwd: path.dirname(exePath), detached: true, stdio: "ignore" });
+      child.unref();
+      await new Promise(r => setTimeout(r, 800));
+    }
+  } else {
+    for (const f of oszFiles) await shell.openPath(f);
   }
 };
 
@@ -102,16 +103,29 @@ export const handleRetryFailedDownloads = async () => {
   const tempPath = await getTempPath();
   const failedDir = tempPath ? path.join(tempPath, "Failed") : "";
   if (!failedDir || !fs.existsSync(failedDir)) return 0;
-  const raw = (await fs.promises.readdir(failedDir)).filter((f: string) => /^\d+\.osz$/i.test(f));
-  const ids: number[] = [];
+  const raw = (await fs.promises.readdir(failedDir)).filter(f => /^\d+\.osz$/i.test(f));
+  const idsToRedownload: number[] = [];
+  let unwrappedCount = 0;
   for (const f of raw) {
+    const full = path.join(failedDir, f);
     const id = Number(f.replace(/\.osz$/i, ""));
-    if (id > 0) ids.push(id);
-    try { await fs.promises.unlink(path.join(failedDir, f)); } catch {}
+    try {
+      const rawBuf = await fs.promises.readFile(full);
+      const cleanBuf = unwrapOszBuffer(rawBuf);
+      if (cleanBuf) {
+        await fs.promises.writeFile(path.join(tempPath, f), cleanBuf);
+        await fs.promises.unlink(full);
+        unwrappedCount++;
+        continue;
+      }
+      await fs.promises.unlink(full);
+    } catch {}
+    if (id > 0) idsToRedownload.push(id);
   }
-  if (!ids.length) return 0;
-  const download = createDownload(uuid(), ids, ids.length * 15 * 1024 * 1024, true, [], "");
-  download.setMirrorsOnly(true);
-  download.resume();
-  return ids.length;
+  if (idsToRedownload.length > 0) {
+    const download = createDownload(uuid(), idsToRedownload, idsToRedownload.length * 15 * 1024 * 1024, true, [], "");
+    download.setMirrorsOnly(true);
+    download.resume();
+  }
+  return unwrappedCount + idsToRedownload.length;
 };
