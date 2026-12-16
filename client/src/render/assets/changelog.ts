@@ -9,6 +9,19 @@ export interface ChangeLogItem {
 
 export const changeLog: ChangeLogItem[] = [
   {
+    version: "2.3.3",
+    date: 1797410000,
+    changes: [
+      {
+        title: "UI Polish",
+        changes: [
+          "Fixed Downloads screen progress bar overflow, negative ETA clamping, layout squishing, and expand chevron rotation.",
+          "Cleaned up the Downloads Folder panel to display the live .osz file count directly on the import button."
+        ]
+      }
+    ]
+  },
+  {
     version: "2.3.2",
     date: 1797400000,
     changes: [

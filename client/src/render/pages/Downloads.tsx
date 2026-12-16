@@ -67,7 +67,7 @@ export const Downloads = () => {
 
         <div className="w-full mt-4">
           <LinearProgress
-            value={progress * 100}
+            value={Math.min(100, Math.max(0, progress * 100))}
             variant="determinate"
           />
         </div>

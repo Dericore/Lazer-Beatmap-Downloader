@@ -22,7 +22,7 @@ export const DownloadSummary: React.FC<PropTypes> = ({ status }) => {
       return "Calculating..."
     }
 
-    const remainingSize = (status.totalSize - status.totalProgress)
+    const remainingSize = Math.max(0, status.totalSize - status.totalProgress)
     const speed = status.speed * 1024 * 1024
     if (speed === 0) {
       return "Calculating..."
@@ -56,7 +56,7 @@ export const DownloadSummary: React.FC<PropTypes> = ({ status }) => {
     if (status.totalSize === 0) {
       return 0;
     }
-    return (status.totalProgress / status.totalSize) * 100;
+    const pct = (status.totalProgress / status.totalSize) * 100; return Math.min(100, Math.max(0, pct));
   }, [status.totalSize, status.totalProgress]);
 
   const [remaining, finished] = useMemo(() => {
@@ -78,8 +78,8 @@ export const DownloadSummary: React.FC<PropTypes> = ({ status }) => {
           </button>
         )}
 
-        <div className="w-60 text-sm">{bytesToFileSize(status.totalProgress)}/{bytesToFileSize(status.totalSize)}</div>
-        <div className="w-full">
+        <div className="shrink-0 whitespace-nowrap text-sm">{bytesToFileSize(status.totalProgress)} / {bytesToFileSize(status.totalSize)}</div>
+        <div className="flex-1 min-w-0">
           {remaining > 0 ? (
             <LinearProgress
               variant="determinate"
@@ -89,10 +89,10 @@ export const DownloadSummary: React.FC<PropTypes> = ({ status }) => {
             <>Complete!</>
           )}
         </div>
-        <span className="ml-2">
+        <span className="ml-2 shrink-0 whitespace-nowrap w-10 text-right">
           {progress.toFixed(0)}%
         </span>
-        <ExpandMoreIcon className="cursor-pointer hover:text-black dark:hover:text-white" onClick={() => setExpanded(prev => !prev)}/>
+        <ExpandMoreIcon className={`cursor-pointer shrink-0 transition-transform duration-200 hover:text-white ${expanded ? "rotate-180" : ""}`} onClick={() => setExpanded(prev => !prev)}/>
       </div>
 
       {expanded && (
