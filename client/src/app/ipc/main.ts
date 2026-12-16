@@ -1,4 +1,4 @@
-import { cancelCheckCollections } from "../collection/collection";
+import { cancelCheckCollections, getCollectionScanStatus } from "../collection/collection";
 import { app, ipcMain } from "electron";
 import { loadClientId, loadDownloads } from "../download/settings";
 import {
@@ -108,3 +108,5 @@ ipcMain.handle("check-collections", (e, ...args) => {
 
 
 ipcMain.handle("cancel-check-collections", () => cancelCheckCollections());
+
+ipcMain.handle("get-collection-scan-status", () => getCollectionScanStatus());

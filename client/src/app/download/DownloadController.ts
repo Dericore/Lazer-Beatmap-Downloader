@@ -140,7 +140,7 @@ export class DownloadController {
   private async moveTempFiles() {
     const tempPath = await getTempPath();
     const altpath = await getAltPath();
-    execFile(altpath,[path.join(tempPath,"*.osz")]);
+    const { handleMoveAllDownloads } = require("../ipc/downloads"); await handleMoveAllDownloads();
   }
 
   private async postData(url: string, body: unknown) {

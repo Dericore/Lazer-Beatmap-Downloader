@@ -2,65 +2,28 @@ import React, { useCallback, useEffect, useState } from "react";
 import { MissingMaps } from "../../models/api";
 import { bytesToFileSize } from "../util/fileSize";
 import Button from "./util/Button";
-
-interface CollectionProgress {
-  processed: number;
-  total: number;
-  percent: number;
-  found: number;
-  status: string;
-}
-
+interface CollectionProgress { processed: number; total: number; percent: number; found: number; status: string; }
 export const FindMissingMaps = () => {
   const [loading, setLoading] = useState(false);
   const [cancelling, setCancelling] = useState(false);
   const [missing, setMissing] = useState<MissingMaps | null>(null);
-  const [progress, setProgress] = useState<CollectionProgress>({
-    processed: 0,
-    total: 0,
-    percent: 0,
-    found: 0,
-    status: "Preparing collection scan...",
-  });
-
+  const [progress, setProgress] = useState<CollectionProgress>({ processed: 0, total: 0, percent: 0, found: 0, status: "Preparing collection scan..." });
   useEffect(() => {
-    window.electron.listenForCollectionProgress((p) => {
-      setProgress(p);
-    });
+    window.electron.listenForCollectionProgress((p) => { setLoading(true); setProgress(p); }); window.electron.listenForCollectionComplete((res) => { setMissing(res); setLoading(false); setCancelling(false); });
+    window.electron.getCollectionScanStatus().then((st) => { if (st.isScanning) { setLoading(true); setProgress(st.progress); } else if (st.result) { setMissing(st.result); } });
   }, []);
-
   const checkCollections = useCallback(async () => {
-    setLoading(true);
-    setCancelling(false);
-    setMissing(null);
-    setProgress({
-      processed: 0,
-      total: 0,
-      percent: 0,
-      found: 0,
-      status: "Reading osu!lazer Realm database...",
-    });
+    setLoading(true); setCancelling(false); setMissing(null);
+    setProgress({ processed: 0, total: 0, percent: 0, found: 0, status: "Reading osu!lazer Realm database..." });
     const res = await window.electron.checkCollections();
-    setMissing(res);
-    setLoading(false);
-    setCancelling(false);
+    setMissing(res); setLoading(false); setCancelling(false);
   }, []);
-
-  const stopAndUseFound = useCallback(async () => {
-    setCancelling(true);
-    await window.electron.cancelCheckCollections();
-  }, []);
-
-  const download = useCallback(() => {
-    window.electron.createDownload(missing?.ids ?? [], missing?.totalSize ?? 0, false, [], "");
-  }, [missing]);
-
+  const stopAndUseFound = useCallback(async () => { setCancelling(true); await window.electron.cancelCheckCollections(); }, []);
+  const download = useCallback(() => { window.electron.createDownload(missing?.ids ?? [], missing?.totalSize ?? 0, false, [], ""); }, [missing]);
   return (
     <div className="content-box flex flex-col gap-4 w-full items-start">
       <span className="font-bold text-lg">Missing Maps</span>
-      <span>
-        These are beatmaps in your collections that you do not have downloaded.
-      </span>
+      <span>These are beatmaps in your collections that you do not have downloaded.</span>
       {!loading ? (
         missing ? (
           missing.ids.length ? (
@@ -85,22 +48,15 @@ export const FindMissingMaps = () => {
         )
       ) : (
         <div className="flex flex-col gap-3 w-full">
-          <div className="flex justify-between text-sm">
+          <div className="flex justify-between">
             <span>{progress.status}</span>
-            <span>
-              <strong>{progress.percent}%</strong> ({progress.found} missing sets found)
-            </span>
+            <span><strong>{progress.percent}%</strong> ({progress.found} missing sets found)</span>
           </div>
           <div className="w-full h-3 bg-monokai-dark rounded overflow-hidden">
-            <div
-              className="h-full bg-green-500 transition-all duration-200"
-              style={{ width: `${Math.max(progress.percent, 2)}%` }}
-            />
+            <div className="h-full bg-green-500 transition-all duration-200" style={{ width: `${Math.max(progress.percent, 2)}%` }} />
           </div>
           <div className="flex gap-2">
-            <Button onClick={stopAndUseFound}>
-              {cancelling ? "Finishing current batch..." : `Stop & Use ${progress.found} Found Sets`}
-            </Button>
+            <Button onClick={stopAndUseFound}>{cancelling ? "Finishing current batch..." : `Stop & Use ${progress.found} Found Sets`}</Button>
           </div>
         </div>
       )}

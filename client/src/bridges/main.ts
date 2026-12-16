@@ -3,7 +3,7 @@ import {
 } from "electron";
 import { createStoreBindings } from "electron-persist-secure/lib/bindings";
 import {
-  handleCheckCollections, handleCancelCheckCollections, handleListenForCollectionProgress,
+  handleCheckCollections, handleCancelCheckCollections, handleGetCollectionScanStatus, handleListenForCollectionComplete, handleListenForCollectionProgress,
   handleCreateDownload,
   handleDeleteDownload,
   handleGetDownloadsStatus,
@@ -73,7 +73,7 @@ export const electronBridge = {
   resumeDownloads: handleResumeDownloads,
   deleteDownload: handleDeleteDownload,
   getDownloadsStatus: handleGetDownloadsStatus,
-  checkCollections: handleCheckCollections, cancelCheckCollections: handleCancelCheckCollections, listenForCollectionProgress: handleListenForCollectionProgress,
+  checkCollections: handleCheckCollections, cancelCheckCollections: handleCancelCheckCollections, getCollectionScanStatus: handleGetCollectionScanStatus, listenForCollectionComplete: handleListenForCollectionComplete, listenForCollectionProgress: handleListenForCollectionProgress,
   getTempData: handleGetTempData,
   resetTempPath: handleResetTempPath,
   moveTempDownloads: handleMoveAllDownloads,

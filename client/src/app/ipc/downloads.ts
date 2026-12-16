@@ -48,7 +48,33 @@ export const handlePauseDownloads = pauseDownloads;
 export const handleDeleteDownload = (event: E, downloadId: string) => deleteDownload(downloadId);
 
 export const handleMoveAllDownloads = async () => {
+  const { spawn } = require("child_process");
+  const { window } = require("../../main");
   const tempPath = await getTempPath();
-  const altPath = await getAltPath();
-  execFile(altPath,[path.join(tempPath,"*")])
+  if (!tempPath || !fs.existsSync(tempPath)) {
+    window?.webContents.send("error", "Downloads folder is not set or does not exist.");
+    return;
+  }
+  const oszFiles = (await fs.promises.readdir(tempPath)).filter((f: string) => f.toLowerCase().endsWith(".osz")).map((f: string) => path.join(tempPath, f));
+  if (!oszFiles.length) {
+    window?.webContents.send("error", "No .osz beatmap files found in Downloads folder.");
+    return;
+  }
+  let exePath = await getAltPath();
+  if (!exePath || !fs.existsSync(exePath)) {
+    const candidates = [
+      path.join(process.env.LOCALAPPDATA || "", "osulazer", "osu!.exe"),
+      path.join(process.env.LOCALAPPDATA || "", "Programs", "osu!lazer", "osu!.exe"),
+    ];
+    for (const c of candidates) { if (c && fs.existsSync(c)) { exePath = c; break; } }
+  }
+  if (!exePath || !fs.existsSync(exePath)) {
+    window?.webContents.send("error", "Could not find osu!.exe. Set your osu! Executable Path in Settings.");
+    return;
+  }
+  for (let i = 0; i < oszFiles.length; i += 50) {
+    const batch = oszFiles.slice(i, i + 50);
+    const child = spawn(exePath, batch, { detached: true, stdio: "ignore" });
+    child.unref();
+  }
 };

@@ -51,3 +51,7 @@ export const handleMoveAllDownloads = () => {
 
 export const handleCancelCheckCollections = () => ipcRenderer.invoke("cancel-check-collections") as Promise<void>;
 export const handleListenForCollectionProgress = (cb: (p: any) => void) => { ipcRenderer.removeAllListeners("collection-progress"); ipcRenderer.on("collection-progress", (_e, p) => cb(p)); };
+
+export const handleGetCollectionScanStatus = () => ipcRenderer.invoke("get-collection-scan-status") as Promise<{ isScanning: boolean; progress: { processed: number; total: number; percent: number; found: number; status: string }; result: MissingMaps | null }>;
+
+export const handleListenForCollectionComplete = (cb: (res: MissingMaps) => void) => { ipcRenderer.removeAllListeners("collection-complete"); ipcRenderer.on("collection-complete", (_e, res) => cb(res)); };

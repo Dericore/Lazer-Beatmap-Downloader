@@ -24,7 +24,7 @@ export const Temporary = () => {
   };
 
   useEffect(() => {
-    updateData();
+    updateData(); const iv = setInterval(updateData, 3000); return () => clearInterval(iv);
 
     window.electron.getPlatform().then(res => {
       setIsWindows(res === "win32")
@@ -72,7 +72,8 @@ export const Temporary = () => {
           </span>
           <Switch checked={tempAuto} onChange={handleSetTempAuto} />
         </div>
-      <Button disabled={tempCount === 0 || moving} onClick={handleMoveDownloads}>Launch osu! and import beatmaps</Button>
+      <div className="flex items-center gap-2"><span>Downloaded Beatmaps in Folder: <strong>{tempCount}</strong> (.osz files)</span></div>
+      <Button disabled={tempCount === 0 || moving} onClick={handleMoveDownloads}>{moving ? "Launching osu!..." : `Launch osu! and import beatmaps (${tempCount})`}</Button>
     </div>
   );
 };
