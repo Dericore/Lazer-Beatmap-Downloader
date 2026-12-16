@@ -9,6 +9,18 @@ export interface ChangeLogItem {
 
 export const changeLog: ChangeLogItem[] = [
   {
+    version: "2.3.12",
+    date: 1797500000,
+    changes: [
+      {
+        title: "UI Label Polish",
+        changes: [
+          "Removed redundant description text under Download missing maps (from collections) and updated Settings labels to osu!(lazer)."
+        ]
+      }
+    ]
+  },
+  {
     version: "2.3.11",
     date: 1797490000,
     changes: [

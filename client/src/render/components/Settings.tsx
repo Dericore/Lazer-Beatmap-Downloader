@@ -39,12 +39,12 @@ export const Settings = () => {
       <span className="font-bold text-lg">Settings</span>
       <div className="flex flex-col gap-4">
         <div className="flex items-center mt-4 gap-2">
-          <span className="w-52">osu! (lazer) Folder Path:</span>
+          <span className="w-52">osu!(lazer) Folder Path:</span>
           <Browse path={path} update={setPath} />
           {!altPathEnabled && <span>{liveSets ?? beatmapSetCount} Beatmap Sets Found</span>}
         </div>
         <div className="flex items-center gap-2">
-          <span className="w-52">osu! Executable Path (Required For Auto-Importing):</span>
+          <span className="w-52">osu!(lazer) Executable Path (Required For Auto-Importing):</span>
           <Browsefile path={altPath} update={setAltPath} />
         </div>
         <div className="flex items-center gap-2">
