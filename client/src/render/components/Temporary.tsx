@@ -72,7 +72,6 @@ export const Temporary = () => {
           </span>
           <Switch checked={tempAuto} onChange={handleSetTempAuto} />
         </div>
-      <div className="flex items-center gap-2"><span>Downloaded Beatmaps in Folder: <strong>{tempCount}</strong> (.osz files)</span></div>
       <Button disabled={tempCount === 0 || moving} onClick={handleMoveDownloads}>{moving ? "Launching osu!..." : `Launch osu! and import beatmaps (${tempCount})`}</Button>
     </div>
   );
