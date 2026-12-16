@@ -85,16 +85,22 @@ export const handleMoveAllDownloads = async () => {
     for (const c of candidates) { if (c && fs.existsSync(c)) { exePath = c; break; } }
   }
   if (exePath && fs.existsSync(exePath)) {
-    await shell.openPath(exePath);
-    await new Promise(r => setTimeout(r, 4500));
-    for (let i = 0; i < oszFiles.length; i += 20) {
-      const batch = oszFiles.slice(i, i + 20);
-      const child = spawn(exePath, batch, { cwd: path.dirname(exePath), detached: true, stdio: "ignore", windowsHide: false });
-      child.unref();
-      await new Promise(r => setTimeout(r, 800));
+    const firstBatch = oszFiles.slice(0, 20);
+    const firstChild = spawn(exePath, firstBatch, { cwd: path.dirname(exePath), detached: true, stdio: "ignore" });
+    firstChild.unref();
+    if (oszFiles.length > 20) {
+      (async () => {
+        await new Promise(r => setTimeout(r, 3000));
+        for (let i = 20; i < oszFiles.length; i += 20) {
+          const batch = oszFiles.slice(i, i + 20);
+          const child = spawn(exePath, batch, { cwd: path.dirname(exePath), detached: true, stdio: "ignore" });
+          child.unref();
+          await new Promise(r => setTimeout(r, 800));
+        }
+      })();
     }
   } else {
-    for (const f of oszFiles) await shell.openPath(f);
+    for (const f of oszFiles) shell.openPath(f);
   }
 };
 

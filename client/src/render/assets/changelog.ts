@@ -9,6 +9,18 @@ export interface ChangeLogItem {
 
 export const changeLog: ChangeLogItem[] = [
   {
+    version: "2.3.16",
+    date: 1797540000,
+    changes: [
+      {
+        title: "Instant Non-Blocking Import Launch",
+        changes: [
+          "Reverted osu!.exe launch to direct detached spawn with immediate first-batch delivery so osu!lazer opens instantly and the import button never stays grayed out."
+        ]
+      }
+    ]
+  },
+  {
     version: "2.3.15",
     date: 1797530000,
     changes: [
