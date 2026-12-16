@@ -119,7 +119,7 @@ export const DownloadSummary: React.FC<PropTypes> = ({ status }) => {
 
           <div className="flex items-center">
             <div className="w-44 label">Speed</div>
-            <span>{`${status.speed.toFixed(2)}MB/s`}</span>
+            <span>{`${Math.max(0, status.speed).toFixed(2)}MB/s`}</span>
           </div>
 
           {!status.paused && remaining !== 0 &&

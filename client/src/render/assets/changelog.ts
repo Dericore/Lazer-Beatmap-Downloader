@@ -9,6 +9,20 @@ export interface ChangeLogItem {
 
 export const changeLog: ChangeLogItem[] = [
   {
+    version: "2.3.11",
+    date: 1797490000,
+    changes: [
+      {
+        title: "Chromium Mirror Engine and UI Refinements",
+        changes: [
+          "Switched mirror fallback downloads to Chromium net.request to prevent TLS/Cloudflare blocks during Retry Failed Maps.",
+          "Auto-refreshes Beatmap Sets Found counter automatically on Home without re-selecting your osu! (lazer) Folder Path.",
+          "Updated Settings and Missing Maps headings to osu! (lazer) Folder Path and Download missing maps (from collections), restored the clean original Downloads Folder layout, and fixed -0.00MB/s speed display."
+        ]
+      }
+    ]
+  },
+  {
     version: "2.3.10",
     date: 1797480000,
     changes: [

@@ -24,7 +24,7 @@ export const FindMissingMaps = () => {
   const download = useCallback(() => { window.electron.createDownload(missing?.ids ?? [], missing?.totalSize ?? 0, false, [], ""); navigate("/downloads"); }, [missing, navigate]);
   return (
     <div className="content-box flex flex-col gap-4 w-full items-start">
-      <span className="font-bold text-lg">Missing Maps</span>
+      <span className="font-bold text-lg">Download missing maps (from collections)</span>
       <span>These are beatmaps in your collections that you do not have downloaded.</span>
       {!loading ? (
         missing ? (

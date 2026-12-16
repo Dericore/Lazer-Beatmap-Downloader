@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import Switch from "react-switch";
 import { useSettings } from "../context/SettingsProvider";
 import { Browse } from "./Browse";
@@ -14,6 +14,8 @@ Maximum: 25
 `
 
 export const Settings = () => {
+  const [liveSets, setLiveSets] = useState<number | null>(null);
+  useEffect(() => { window.electron.getSettings().then((s: any) => { if (typeof s?.sets === "number") setLiveSets(s.sets); }); }, []);
   const {
     settings,
     setPath,
@@ -37,9 +39,9 @@ export const Settings = () => {
       <span className="font-bold text-lg">Settings</span>
       <div className="flex flex-col gap-4">
         <div className="flex items-center mt-4 gap-2">
-          <span className="w-52">osu! Main Folder Path:</span>
+          <span className="w-52">osu! (lazer) Folder Path:</span>
           <Browse path={path} update={setPath} />
-          {!altPathEnabled && <span>{beatmapSetCount} Beatmap Sets Found</span>}
+          {!altPathEnabled && <span>{liveSets ?? beatmapSetCount} Beatmap Sets Found</span>}
         </div>
         <div className="flex items-center gap-2">
           <span className="w-52">osu! Executable Path (Required For Auto-Importing):</span>

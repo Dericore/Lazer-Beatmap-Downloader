@@ -75,7 +75,6 @@ export const Temporary = () => {
           </span>
           <Switch checked={tempAuto} onChange={handleSetTempAuto} />
         </div>
-      <div>Status: <strong>{activityText}</strong></div>
       <div className="flex gap-2">
         <Button disabled={tempCount === 0 || moving} onClick={handleMoveDownloads}>{moving ? "Launching osu!..." : `Launch osu! and import beatmaps (${tempCount})`}</Button>
         {failedCount > 0 && (
