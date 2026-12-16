@@ -1,23 +1,13 @@
 # Lazer Beatmap Downloader
 
-A fork of [Doruat/Lazer-Beatmap-Downloader](https://github.com) (originally [nzbasic/batch-beatmap-downloader](https://github.com)) for mass downloading **osu!lazer** beatmaps with a query builder and collection checker.
+A fork for mass downloading osu!lazer beatmaps with a query builder and multi-mirror collection downloader.
 
-## What's New in This Fork (`v2.2.0`)
-- **Restored Missing Collection Maps Downloader:** Brought back the **Missing Maps** card on the Home screen so you can scan your osu!lazer collections and download every missing beatmapset in one click.
-- **osu!lazer Realm Collection Support:** Updated `realmreader` to extract `BeatmapCollection` MD5 hashes directly from `client.realm` and `client_newer_version.realm`.
+## What is New (v2.3.1)
+- **5-Mirror Cascade:** Parallel MD5 lookups and automatic .osz download failover across five public mirrors (hinamizawa.ai, catboy.best, osu.direct, nerinyan.moe, and nekoha.moe), including graveyard maps.
+- **Live Progress Bar & Cancel:** Real-time scan progress bar, percentage readout, duplicate-scan lock, and Stop & Use Found Sets button.
+- **Read-Only Realm Reader:** Copies client.realm to a temp folder with IsReadOnly = true so your live osu!lazer database is never locked.
 
 ## Installation & Downloads
-Head over to the [**Releases**](../../releases) page to download the latest Windows build:
-- **Installer:** `Lazer Beatmap Downloader Setup 2.2.0.exe` — Standard Windows installer with Start Menu & Desktop shortcuts.
-- **Portable:** `Lazer-Beatmap-Downloader-2.2.0-win-portable.zip` — Extract anywhere and run `lazer-beatmap-downloader.exe` with no installation required.
-
-## How to Download Missing Collection Maps
-1. Open **Lazer Beatmap Downloader**.
-2. On the **Home** tab, set your **osu! Main Folder Path** (the folder containing `client.realm` or `client_newer_version.realm`) and your **Downloads Folder** (e.g., your osu!lazer `Temp` folder for auto-import).
-3. Scroll down to **Missing Maps** and click **Check Collections**.
-4. Click **Download Missing Maps** to queue all missing beatmapsets automatically.
-
-## Credits
-- Original Batch Beatmap Downloader by **[nzbasic](https://github.com)**
-- osu!lazer port by **[Doruat](https://github.com)**
-- Collection restoration & `v2.2.0` fork maintained by **[Dericore](https://github.com)**
+Head over to the [Releases](../../releases) page to download the latest Windows build:
+- **Installer:** Lazer Beatmap Downloader Setup 2.3.1.exe
+- **Portable:** Lazer-Beatmap-Downloader-2.3.1-win-portable.zip
