@@ -201,38 +201,41 @@ export class DownloadController {
     return this.toDownload.shift()
   }
 
-  private async downloadFromFallbackMirrors(setId: number, downloadDir: string): Promise<number> {
-    const headers = {
-      "User-Agent": "Lazer-Beatmap-Downloader/2.3.0 (+https://github.com)"
-    };
+  public async downloadFromFallbackMirrors(setId: number, downloadDir: string): Promise<number> {
+    const { net } = require("electron");
     const mirrorUrls = [
-      "https://" + "mirror.hinamizawa.ai/api/v1/hinai/d/" + setId,
-      "https://" + "catboy.best/d/" + setId,
-      "https://" + "osu.direct/api/d/" + setId,
-      "https://" + "api.nerinyan.moe/d/" + setId,
-      "https://" + "mirror.nekoha.moe/api4/download/" + setId,
+      "https://catboy.best/d/" + setId,
+      "https://osu.direct/api/d/" + setId,
+      "https://nerinyan.moe/d/" + setId,
+      "https://nekoha.moe/api4/download/" + setId,
     ];
-
     const outFile = path.join(downloadDir, `${setId}.osz`);
-
+    const fetchViaNet = (url: string): Promise<Buffer> => new Promise((resolve, reject) => {
+      const req = net.request({ url, redirect: "follow" });
+      req.setHeader("User-Agent", "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36");
+      const chunks: Buffer[] = [];
+      req.on("response", (res: any) => {
+        if (res.statusCode !== 200) { reject(new Error("HTTP " + res.statusCode)); return; }
+        res.on("data", (c: Buffer) => chunks.push(c));
+        res.on("end", () => resolve(Buffer.concat(chunks)));
+        res.on("error", reject);
+      });
+      req.on("error", reject);
+      req.end();
+    });
     for (const url of mirrorUrls) {
       try {
-        const res = await axios.get(url, {
-          headers,
-          responseType: "arraybuffer",
-          timeout: 30000,
-          maxRedirects: 5,
-        });
-        const buf = Buffer.from(res.data);
-        // Verify valid ZIP/OSZ signature (PK\x03\x04) and minimum size > 4 KB
-        if (buf.length > 4096 && buf[0] === 0x50 && buf[1] === 0x4b) {
-          fs.writeFileSync(outFile, buf);
-          console.log(`[Download] Downloaded set ${setId} via fallback mirror: ${url}`);
-          return buf.length;
+        const b = await fetchViaNet(url);
+        const pk = b.indexOf(Buffer.from([0x50, 0x4b, 0x03, 0x04]));
+        if (pk >= 0 && b.length - pk > 4096) {
+          fs.writeFileSync(outFile, b.subarray(pk));
+          console.log("[Download] Recovered set " + setId + " via Chromium net from " + url);
+          return b.length - pk;
         }
-      } catch {}
+      } catch (e: any) {
+        console.log("[Download] Mirror failed for " + setId + " (" + url + "):", e?.message);
+      }
     }
-
     throw new Error(`All mirrors failed for beatmapset ${setId}`);
   }
 
