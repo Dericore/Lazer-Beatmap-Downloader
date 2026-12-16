@@ -55,7 +55,26 @@ export const handleMoveAllDownloads = async () => {
     window?.webContents.send("error", "Downloads folder is not set or does not exist.");
     return;
   }
-  const oszFiles = (await fs.promises.readdir(tempPath)).filter((f: string) => f.toLowerCase().endsWith(".osz")).map((f: string) => path.join(tempPath, f));
+  const rawFiles = (await fs.promises.readdir(tempPath)).filter((f: string) => f.toLowerCase().endsWith(".osz"));
+  const oszFiles: string[] = [];
+  let failedCount = 0;
+  const failedDir = path.join(tempPath, "Failed");
+  for (const f of rawFiles) {
+    const full = path.join(tempPath, f);
+    try {
+      const buf = await fs.promises.readFile(full);
+      if (buf.length > 4096 && buf[0] === 0x50 && buf[1] === 0x4b && buf.includes(Buffer.from(".osu"))) {
+        oszFiles.push(full);
+      } else {
+        if (!fs.existsSync(failedDir)) await fs.promises.mkdir(failedDir, { recursive: true });
+        await fs.promises.rename(full, path.join(failedDir, f));
+        failedCount++;
+      }
+    } catch {}
+  }
+  if (failedCount > 0) {
+    window?.webContents.send("error", "Moved " + failedCount + " corrupted .osz file(s) to Failed folder.");
+  }
   if (!oszFiles.length) {
     window?.webContents.send("error", "No .osz beatmap files found in Downloads folder.");
     return;

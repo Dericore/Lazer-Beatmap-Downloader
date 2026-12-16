@@ -14,6 +14,8 @@ import fs from 'fs';
 import path from 'path';
 import { execFile, execFileSync } from 'child_process';
 
+const isValidOsz = (filePath: string): boolean => { try { if (!fs.existsSync(filePath)) return false; const buf = fs.readFileSync(filePath); return buf.length > 4096 && buf[0] === 0x50 && buf[1] === 0x4b && buf.includes(Buffer.from(".osu")); } catch { return false; } };
+
 enum Status {
   FINISHED,
   PAUSED,

@@ -9,6 +9,19 @@ export interface ChangeLogItem {
 
 export const changeLog: ChangeLogItem[] = [
   {
+    version: "2.3.4",
+    date: 1797420000,
+    changes: [
+      {
+        title: "Beatmap Validation and Import Safety",
+        changes: [
+          "Added automatic ZIP and .osu content validation on every download so broken mirror responses trigger fallback mirrors instead of saving corrupted .osz files.",
+          "Automatically moves any invalid or corrupted .osz archives into a Failed subfolder before launching osu!lazer to prevent in-game import errors."
+        ]
+      }
+    ]
+  },
+  {
     version: "2.3.3",
     date: 1797410000,
     changes: [
