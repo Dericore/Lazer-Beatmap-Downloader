@@ -99,27 +99,19 @@ export const handleMoveAllDownloads = async () => {
 };
 
 export const handleRetryFailedDownloads = async () => {
-  const { window } = require("../../main");
-  const { DownloadController } = require("../download/DownloadController");
   const tempPath = await getTempPath();
   const failedDir = tempPath ? path.join(tempPath, "Failed") : "";
   if (!failedDir || !fs.existsSync(failedDir)) return 0;
   const raw = (await fs.promises.readdir(failedDir)).filter((f: string) => /^\d+\.osz$/i.test(f));
-  if (!raw.length) return 0;
-  const ctrl = new DownloadController(uuid(), [], 0, true, []);
-  let recovered = 0;
+  const ids: number[] = [];
   for (const f of raw) {
     const id = Number(f.replace(/\.osz$/i, ""));
-    if (!id) continue;
-    try {
-      await ctrl.downloadFromFallbackMirrors(id, tempPath);
-      await fs.promises.unlink(path.join(failedDir, f));
-      recovered++;
-    } catch {}
+    if (id > 0) ids.push(id);
+    try { await fs.promises.unlink(path.join(failedDir, f)); } catch {}
   }
-  const stillFailed = raw.length - recovered;
-  if (stillFailed > 0) {
-    window?.webContents.send("error", "Recovered " + recovered + "/" + raw.length + " maps. " + stillFailed + " map(s) unavailable on all mirrors.");
-  }
-  return recovered;
+  if (!ids.length) return 0;
+  const download = createDownload(uuid(), ids, ids.length * 15 * 1024 * 1024, true, [], "");
+  download.setMirrorsOnly(true);
+  download.resume();
+  return ids.length;
 };

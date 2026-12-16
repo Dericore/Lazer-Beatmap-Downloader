@@ -1,10 +1,13 @@
 import React, { useEffect, useState } from 'react';
+import { useNavigate } from 'react-router-dom';
 import Switch from 'react-switch';
 import { Browse } from './Browse';
 import Button from './util/Button';
 import { Tooltip } from './util/Tooltip';
 
 export const Temporary = () => {
+  const navigate = useNavigate();
+  const [activityText, setActivityText] = useState("Ready");
   const [temp, setTemp] = useState(true);
   const [tempCount, setTempCount] = useState(0); const [failedCount, setFailedCount] = useState(0); const [retrying, setRetrying] = useState(false);
   const [tempPath, setTempPath] = useState("");
@@ -17,7 +20,7 @@ export const Temporary = () => {
     window.electron.getTempData().then((data) => {
       setTemp(data.enabled);
       setTempPath(data.path);
-      setTempCount(data.count); setFailedCount((data as any).failedCount ?? 0);
+      setTempCount(data.count); const fc = (data as any).failedCount ?? 0; setFailedCount(fc); if (!moving && !retrying) { if (data.count > 0 && fc > 0) setActivityText(`Ready: ${data.count} beatmap(s) ready to import, ${fc} failed map(s) waiting to retry.`); else if (data.count > 0) setActivityText(`Ready: ${data.count} beatmap(s) downloaded and ready to import into osu!lazer.`); else if (fc > 0) setActivityText(`${fc} failed beatmap(s) in Failed folder - click Retry Failed Maps to download from mirrors.`); else setActivityText("Idle: No pending beatmaps in folder."); }
       setTempValid(data.valid)
       setTempAuto(data.auto);
     });
@@ -48,7 +51,7 @@ export const Temporary = () => {
   }
 
   const handleMoveDownloads = () => {
-    setMoving(true)
+    setMoving(true); setActivityText(`Launching osu!lazer and importing ${tempCount} beatmap(s)...`);
     window.electron.moveTempDownloads().then(() => {
       updateData();
       setMoving(false);
@@ -72,10 +75,11 @@ export const Temporary = () => {
           </span>
           <Switch checked={tempAuto} onChange={handleSetTempAuto} />
         </div>
+      <div className="text-sm text-gray-300">Status: <strong>{activityText}</strong></div>
       <div className="flex gap-2">
         <Button disabled={tempCount === 0 || moving} onClick={handleMoveDownloads}>{moving ? "Launching osu!..." : `Launch osu! and import beatmaps (${tempCount})`}</Button>
         {failedCount > 0 && (
-          <Button disabled={retrying} onClick={() => { setRetrying(true); window.electron.retryFailedDownloads().then(() => { updateData(); setRetrying(false); }); }}>{retrying ? "Retrying..." : `Retry Failed Maps (${failedCount})`}</Button>
+          <Button disabled={retrying} onClick={() => { setRetrying(true); setActivityText(`Queuing ${failedCount} failed map(s) across 4 mirrors...`); window.electron.retryFailedDownloads().then(() => { setRetrying(false); navigate("/downloads"); }); }}>{retrying ? "Queuing..." : `Retry Failed Maps (${failedCount})`}</Button>
         )}
       </div>
     </div>

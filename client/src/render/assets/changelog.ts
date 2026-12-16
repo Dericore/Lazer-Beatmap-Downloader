@@ -9,6 +9,20 @@ export interface ChangeLogItem {
 
 export const changeLog: ChangeLogItem[] = [
   {
+    version: "2.3.9",
+    date: 1797470000,
+    changes: [
+      {
+        title: "Tracked Mirror Retries and Auto-Navigation",
+        changes: [
+          "Retry Failed Maps now queues directly into the Downloads screen with live progress, speed, ETA, and tab-switch persistence.",
+          "Clicking Download Missing Maps or Retry Failed Maps now automatically navigates to the Downloads screen.",
+          "Added a live background status readout inside the Downloads Folder panel."
+        ]
+      }
+    ]
+  },
+  {
     version: "2.3.8",
     date: 1797460000,
     changes: [

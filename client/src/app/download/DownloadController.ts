@@ -27,6 +27,7 @@ enum Status {
 export class DownloadController {
   private ids: number[] = [];
   private force: boolean = false;
+  private mirrorsOnly: boolean = false;
   private hashes: string[] = [];
   private status: DownloadStatus;
   private startTime: Date;
@@ -85,6 +86,7 @@ export class DownloadController {
     return this.status;
   }
 
+  public setMirrorsOnly(val: boolean) { this.mirrorsOnly = val; }
   public setConcurrentDownloads(number: number) {
     this.concurrentDownloads = number;
   }

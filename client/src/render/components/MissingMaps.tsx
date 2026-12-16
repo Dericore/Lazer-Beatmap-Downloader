@@ -1,9 +1,11 @@
 import React, { useCallback, useEffect, useState } from "react";
+import { useNavigate } from "react-router-dom";
 import { MissingMaps } from "../../models/api";
 import { bytesToFileSize } from "../util/fileSize";
 import Button from "./util/Button";
 interface CollectionProgress { processed: number; total: number; percent: number; found: number; status: string; }
 export const FindMissingMaps = () => {
+  const navigate = useNavigate();
   const [loading, setLoading] = useState(false);
   const [cancelling, setCancelling] = useState(false);
   const [missing, setMissing] = useState<MissingMaps | null>(null);
@@ -19,7 +21,7 @@ export const FindMissingMaps = () => {
     setMissing(res); setLoading(false); setCancelling(false);
   }, []);
   const stopAndUseFound = useCallback(async () => { setCancelling(true); await window.electron.cancelCheckCollections(); }, []);
-  const download = useCallback(() => { window.electron.createDownload(missing?.ids ?? [], missing?.totalSize ?? 0, false, [], ""); }, [missing]);
+  const download = useCallback(() => { window.electron.createDownload(missing?.ids ?? [], missing?.totalSize ?? 0, false, [], ""); navigate("/downloads"); }, [missing, navigate]);
   return (
     <div className="content-box flex flex-col gap-4 w-full items-start">
       <span className="font-bold text-lg">Missing Maps</span>
