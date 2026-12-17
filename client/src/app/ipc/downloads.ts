@@ -135,28 +135,30 @@ export const handleMoveAllDownloads = async () => {
         child.unref();
         await new Promise(r => setTimeout(r, 1000));
       }
-      await new Promise(r => setTimeout(r, 6000));
-      if (!logsDir || !fs.existsSync(logsDir)) return;
-      const logs = fs.readdirSync(logsDir).filter(f => f.endsWith(".database.log")).map(f => ({ f, m: fs.statSync(path.join(logsDir, f)).mtimeMs })).sort((a, b) => b.m - a.m);
-      if (!logs.length) return;
-      const activeLog = path.join(logsDir, logs[0].f);
-      const readFrom = activeLog === latestLog ? startOffset : 0;
-      const buf = fs.readFileSync(activeLog);
-      if (buf.length <= readFrom) return;
-      const newText = buf.subarray(readFrom).toString("utf8");
-      const re = /Could not import \(([^)]+\.osz)\)/gi;
-      let m: RegExpExecArray | null;
       const rolledBack = new Set<string>();
-      while ((m = re.exec(newText)) !== null) rolledBack.add(path.basename(m[1]));
-      let moved = 0;
-      for (const fname of rolledBack) {
-        const src = path.join(tempPath, fname);
-        if (fs.existsSync(src)) {
-          if (!fs.existsSync(failedDir)) fs.mkdirSync(failedDir, { recursive: true });
-          try { fs.renameSync(src, path.join(failedDir, fname)); moved++; } catch {}
+      let totalMoved = 0;
+      for (let tick = 0; tick < 10; tick++) {
+        await new Promise(r => setTimeout(r, 3000));
+        if (!logsDir || !fs.existsSync(logsDir)) continue;
+        const logs = fs.readdirSync(logsDir).filter(f => f.endsWith(".database.log")).map(f => ({ f, m: fs.statSync(path.join(logsDir, f)).mtimeMs })).sort((a, b) => b.m - a.m);
+        if (!logs.length) continue;
+        const activeLog = path.join(logsDir, logs[0].f);
+        const readFrom = activeLog === latestLog ? startOffset : 0;
+        const buf = fs.readFileSync(activeLog);
+        if (buf.length <= readFrom) continue;
+        const newText = buf.subarray(readFrom).toString("utf8");
+        const re = /Could not import \(([^)]+\.osz)\)/gi;
+        let m: RegExpExecArray | null;
+        while ((m = re.exec(newText)) !== null) rolledBack.add(path.basename(m[1]));
+        for (const fname of rolledBack) {
+          const src = path.join(tempPath, fname);
+          if (fs.existsSync(src)) {
+            if (!fs.existsSync(failedDir)) fs.mkdirSync(failedDir, { recursive: true });
+            try { fs.renameSync(src, path.join(failedDir, fname)); totalMoved++; } catch {}
+          }
         }
       }
-      if (moved > 0) window?.webContents.send("error", "Moved " + moved + " rejected .osz file(s) to Failed for mirror retry.");
+      if (totalMoved > 0) window?.webContents.send("error", "Moved " + totalMoved + " rejected .osz file(s) to Failed for mirror retry.");
     })();
   } else {
     for (const f of oszFiles) shell.openPath(f);

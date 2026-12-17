@@ -9,6 +9,18 @@ export interface ChangeLogItem {
 
 export const changeLog: ChangeLogItem[] = [
   {
+    version: "2.3.20",
+    date: 1797580000,
+    changes: [
+      {
+        title: "30-Second Continuous Rollback Polling",
+        changes: [
+          "Upgraded osu!lazer database.log rollback watcher to poll every 3 seconds for 30 seconds after importing so delayed log flushes always move rejected .osz files into Failed automatically."
+        ]
+      }
+    ]
+  },
+  {
     version: "2.3.19",
     date: 1797570000,
     changes: [
