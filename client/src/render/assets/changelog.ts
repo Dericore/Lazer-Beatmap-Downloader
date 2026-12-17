@@ -9,6 +9,18 @@ export interface ChangeLogItem {
 
 export const changeLog: ChangeLogItem[] = [
   {
+    version: "2.3.21",
+    date: 1797590000,
+    changes: [
+      {
+        title: "Complete osu!lazer Rollback Detection",
+        changes: [
+          "Fixed database.log pattern matching to catch both Could not import and empty .osu archive errors so rejected .osz files automatically move to Failed for Retry Failed Maps."
+        ]
+      }
+    ]
+  },
+  {
     version: "2.3.20",
     date: 1797580000,
     changes: [
