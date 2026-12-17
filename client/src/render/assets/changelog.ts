@@ -9,6 +9,18 @@ export interface ChangeLogItem {
 
 export const changeLog: ChangeLogItem[] = [
   {
+    version: "2.3.23",
+    date: 1797610000,
+    changes: [
+      {
+        title: "First-Click Cold-Boot Import for Any Batch Size",
+        changes: [
+          "Waits for osu!lazer runtime.log initialization before sending the first beatmap batch so even 1-3 maps import on the first click from a cold boot across both SSDs and HDDs."
+        ]
+      }
+    ]
+  },
+  {
     version: "2.3.22",
     date: 1797600000,
     changes: [
