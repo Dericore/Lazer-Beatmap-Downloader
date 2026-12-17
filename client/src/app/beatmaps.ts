@@ -6,6 +6,8 @@ import { execFileSync } from "child_process";
 import { app } from "electron";
 
 export let beatmapIds: Set<number> = new Set();
+export let realmBeatmapIds: Set<number> = new Set();
+export const markBeatmapDownloaded = (id: number) => { beatmapIds.add(id); };
 let lastRealmPath = "";
 let lastRealmMtime = 0;
 
@@ -67,14 +69,15 @@ export const loadBeatmaps = async () => {
 
   if (!realmPath) {
     beatmapIds = new Set();
+    realmBeatmapIds = new Set();
     window?.webContents.send("beatmap-count", 0);
     window?.webContents.send("beatmap-scan-complete");
     return;
   }
 
   const mtime = fs.statSync(realmPath).mtimeMs;
-  if (realmPath === lastRealmPath && mtime === lastRealmMtime && beatmapIds.size > 0) {
-    window?.webContents.send("beatmap-count", beatmapIds.size);
+  if (realmPath === lastRealmPath && mtime === lastRealmMtime && realmBeatmapIds.size > 0) {
+    window?.webContents.send("beatmap-count", realmBeatmapIds.size);
     return;
   }
   lastRealmPath = realmPath;
@@ -85,7 +88,8 @@ export const loadBeatmaps = async () => {
     if (Number(id) > 0) ids.push(Number(id));
   }
 
-  beatmapIds = new Set(ids);
-  window?.webContents.send("beatmap-count", beatmapIds.size);
+  realmBeatmapIds = new Set(ids);
+  for (const id of ids) beatmapIds.add(id);
+  window?.webContents.send("beatmap-count", realmBeatmapIds.size);
   window?.webContents.send("beatmap-scan-complete");
 };

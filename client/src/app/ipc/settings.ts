@@ -3,7 +3,7 @@ import settings from "electron-settings";
 import { SettingsObject } from "../../global";
 import { window } from '../../main'
 import { dialog } from "electron";
-import { beatmapIds, loadBeatmaps } from "../beatmaps";
+import { realmBeatmapIds, loadBeatmaps } from "../beatmaps";
 import { checkCollections } from "../collection/collection";
 import { E } from "./main";
 import { checkValidPath, getTempPath } from "../settings";
@@ -16,7 +16,7 @@ export const handleGetSettings = async () => {
   if (path!="") 
     await loadBeatmaps();
   const validPath = Boolean(data['tempPath'] as string)??false;
-  return { ...data, validPath, sets: beatmapIds.size };
+  return { ...data, validPath, sets: realmBeatmapIds.size };
 }
 
 export const handleSetSettings = (event: E, s: SettingsObject) => settings.set(s);
@@ -53,7 +53,7 @@ export const handleSetPath = async (path: string) => {
   await settings.set("path", path);
   await loadBeatmaps();
 
-  return beatmapIds.size
+  return realmBeatmapIds.size
 }
 
 export const handleSetTempPath = async (path: string) => {
@@ -63,12 +63,12 @@ export const handleSetTempPath = async (path: string) => {
 
 export const handleSetAltPath = async (path: string): Promise<number> => {
   await settings.set("altPath", path);
-  return beatmapIds.size
+  return realmBeatmapIds.size
 }
 
 export const handleSetAltPathEnabled = async (enabled: boolean) => {
   await settings.set("altPathEnabled", enabled);
-  return beatmapIds.size;
+  return realmBeatmapIds.size;
 }
 
 export const handleBrowse = async () => {

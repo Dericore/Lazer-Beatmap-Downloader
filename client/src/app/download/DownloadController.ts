@@ -4,7 +4,7 @@ import { DownloadStatus } from "../../models/api";
 import { serverUri } from "../ipc/main";
 import { shouldBeClosed, window } from "../../main";
 import { getAltPath, getDownloadPath, getMaxConcurrentDownloads, getSongsFolder, getTempPath } from "../settings";
-import { beatmapIds, loadBeatmaps } from "../beatmaps";
+import { beatmapIds, loadBeatmaps, markBeatmapDownloaded } from "../beatmaps";
 import { clientId, setDownloadStatus } from "./settings";
 import { addCollection } from "../collection/collection";
 import { emitStatus } from "./downloads";
@@ -265,7 +265,7 @@ export class DownloadController {
       const after = new Date();
       const difference = after.getTime() - before.getTime();
 
-      beatmapIds.add(setId);
+      markBeatmapDownloaded(setId);
       if (!this.status.completed.includes(setId)) this.status.completed.push(setId);
       this.status.totalProgress += fileSize;
       this.downloadedSinceResume += fileSize;

@@ -9,6 +9,18 @@ export interface ChangeLogItem {
 
 export const changeLog: ChangeLogItem[] = [
   {
+    version: "2.3.25",
+    date: 1797544970,
+    changes: [
+      {
+        title: "Accurate Realm Beatmap Sets Counter",
+        changes: [
+          "Separated in-session downloaded .osz tracking from the client.realm beatmapset counter so Beatmap Sets Found only increases when osu!lazer actually imports maps into its database."
+        ]
+      }
+    ]
+  },
+  {
     version: "2.3.24",
     date: 1797620000,
     changes: [

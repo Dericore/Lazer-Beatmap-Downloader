@@ -2,7 +2,7 @@
 
 Mass-download osu!lazer beatmaps and missing collections across multiple mirrors.
 
-## Features (v2.3.24)
+## Features (v2.3.25)
 
 - **5-Mirror Cascade:** Bulk database lookups, parallel MD5 search, and automatic failover across 5 mirrors (including graveyard maps).
 - **Smart Collection Scanner:** Subtracts locally installed MD5 hashes before scanning with a unified 0%-100% progress bar and a **Stop & Use Found Sets** button.
@@ -14,8 +14,8 @@ Mass-download osu!lazer beatmaps and missing collections across multiple mirrors
 
 Grab the latest Windows installer or portable zip on the [Releases](https://github.com/Dericore/Lazer-Beatmap-Downloader/releases) page:
 
-- `Lazer Beatmap Downloader Setup 2.3.24.exe`
-- `Lazer-Beatmap-Downloader-2.3.24-win-portable.zip`
+- `Lazer Beatmap Downloader Setup 2.3.25.exe`
+- `Lazer-Beatmap-Downloader-2.3.25-win-portable.zip`
 
 ## Contributors
 
