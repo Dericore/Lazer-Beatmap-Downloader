@@ -153,7 +153,7 @@ export const handleMoveAllDownloads = async () => {
           const fn = m[1] ? m[1] : m[2];
           if (fn) rolledBack.add(path.basename(fn));
         }
-        for (const fname of rolledBack) {
+        for (const fname of Array.from(rolledBack)) {
           const src = path.join(tempPath, fname);
           if (fs.existsSync(src)) {
             if (!fs.existsSync(failedDir)) fs.mkdirSync(failedDir, { recursive: true });

@@ -9,6 +9,18 @@ export interface ChangeLogItem {
 
 export const changeLog: ChangeLogItem[] = [
   {
+    version: "2.3.22",
+    date: 1797600000,
+    changes: [
+      {
+        title: "Fixed Set Iteration in Rollback Watcher",
+        changes: [
+          "Fixed ES5 Set iteration (Array.from) in the database.log rollback watcher so rejected .osz files reliably move to Failed for Retry Failed Maps."
+        ]
+      }
+    ]
+  },
+  {
     version: "2.3.21",
     date: 1797590000,
     changes: [
