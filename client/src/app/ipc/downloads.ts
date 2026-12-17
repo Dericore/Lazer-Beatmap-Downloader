@@ -9,22 +9,42 @@ import { clientId } from "../download/settings";
 import { getAltPath, getTempPath } from "../settings";
 import fs from "fs";
 import path from "path";
-import { spawn } from "child_process";
+import { spawn, execSync } from "child_process";
 import { shell } from "electron";
 import { window } from "../../main";
+
+const hasValidOsuEntry = (zip: Buffer): boolean => {
+  let pos = 0;
+  while ((pos = zip.indexOf(Buffer.from([0x50, 0x4b, 0x01, 0x02]), pos)) !== -1) {
+    if (pos + 46 > zip.length) break;
+    const uncompSize = zip.readUInt32LE(pos + 24);
+    const nameLen = zip.readUInt16LE(pos + 28);
+    const extraLen = zip.readUInt16LE(pos + 30);
+    const commentLen = zip.readUInt16LE(pos + 32);
+    if (pos + 46 + nameLen <= zip.length) {
+      const name = zip.subarray(pos + 46, pos + 46 + nameLen).toString("utf8").toLowerCase();
+      if (name.endsWith(".osu") && uncompSize > 64) return true;
+    }
+    pos += 46 + nameLen + extraLen + commentLen;
+  }
+  return false;
+};
 
 const unwrapOszBuffer = (b: Buffer): Buffer | null => {
   const pk = b.indexOf(Buffer.from([0x50, 0x4b, 0x03, 0x04]));
   if (pk < 0 || b.length - pk <= 4096) return null;
-  if (pk === 0) return b;
-  let end = b.length;
-  const cr = b.indexOf(0x0d);
-  if (cr > 0) {
-    const bnd = b.subarray(0, cr);
-    const tail = b.lastIndexOf(bnd);
-    if (tail > pk) end = tail - 2;
+  let clean = b;
+  if (pk > 0) {
+    let end = b.length;
+    const cr = b.indexOf(0x0d);
+    if (cr > 0) {
+      const bnd = b.subarray(0, cr);
+      const tail = b.lastIndexOf(bnd);
+      if (tail > pk) end = tail - 2;
+    }
+    clean = b.subarray(pk, end);
   }
-  return b.subarray(pk, end);
+  return hasValidOsuEntry(clean) ? clean : null;
 };
 
 export const handleStartDownload = async (event: E, force: boolean, collectionName: string) => {
@@ -48,7 +68,6 @@ export const handleResumeDownloads = resumeDownloads;
 export const handlePauseDownload = (event: E, downloadId: string) => pause(downloadId);
 export const handlePauseDownloads = pauseDownloads;
 export const handleDeleteDownload = (event: E, downloadId: string) => deleteDownload(downloadId);
-
 export const handleMoveAllDownloads = async () => {
   const tempPath = await getTempPath();
   if (!tempPath || !fs.existsSync(tempPath)) {
@@ -81,24 +100,34 @@ export const handleMoveAllDownloads = async () => {
   }
   let exePath = await getAltPath();
   if (!exePath || !fs.existsSync(exePath)) {
-    const candidates = [path.join(process.env.LOCALAPPDATA || "", "osulazer", "osu!.exe"), path.join(process.env.LOCALAPPDATA || "", "Programs", "osu!lazer", "osu!.exe")];
+    const la = process.env.LOCALAPPDATA || "";
+    const candidates = [path.join(la, "osulazer", "osu!.exe"), path.join(la, "Programs", "osu!lazer", "osu!.exe")];
     for (const c of candidates) { if (c && fs.existsSync(c)) { exePath = c; break; } }
   }
   if (exePath && fs.existsSync(exePath)) {
-    const firstBatch = oszFiles.slice(0, 20);
-    const firstChild = spawn(exePath, firstBatch, { cwd: path.dirname(exePath), detached: true, stdio: "ignore" });
-    firstChild.unref();
-    if (oszFiles.length > 20) {
-      (async () => {
-        await new Promise(r => setTimeout(r, 3000));
-        for (let i = 20; i < oszFiles.length; i += 20) {
-          const batch = oszFiles.slice(i, i + 20);
-          const child = spawn(exePath, batch, { cwd: path.dirname(exePath), detached: true, stdio: "ignore" });
-          child.unref();
-          await new Promise(r => setTimeout(r, 800));
-        }
-      })();
+    const isOsuRunning = () => {
+      try {
+        const out = execSync('tasklist /FI "IMAGENAME eq osu!.exe" /NH', { encoding: 'utf8', windowsHide: true });
+        return out.toLowerCase().includes("osu!.exe");
+      } catch { return false; }
+    };
+    if (!isOsuRunning()) {
+      const bootChild = spawn(exePath, [], { cwd: path.dirname(exePath), detached: true, stdio: "ignore" });
+      bootChild.unref();
+      for (let w = 0; w < 20; w++) {
+        await new Promise(r => setTimeout(r, 500));
+        if (isOsuRunning()) break;
+      }
+      await new Promise(r => setTimeout(r, 2500));
     }
+    (async () => {
+      for (let i = 0; i < oszFiles.length; i += 15) {
+        const batch = oszFiles.slice(i, i + 15);
+        const child = spawn(exePath, batch, { cwd: path.dirname(exePath), detached: true, stdio: "ignore" });
+        child.unref();
+        await new Promise(r => setTimeout(r, 1000));
+      }
+    })();
   } else {
     for (const f of oszFiles) shell.openPath(f);
   }
@@ -108,12 +137,12 @@ export const handleRetryFailedDownloads = async () => {
   const tempPath = await getTempPath();
   const failedDir = tempPath ? path.join(tempPath, "Failed") : "";
   if (!failedDir || !fs.existsSync(failedDir)) return 0;
-  const raw = (await fs.promises.readdir(failedDir)).filter(f => /^\d+\.osz$/i.test(f));
+  const raw = (await fs.promises.readdir(failedDir)).filter(f => /^[0-9]+\.osz$/i.test(f));
   const idsToRedownload: number[] = [];
   let unwrappedCount = 0;
   for (const f of raw) {
     const full = path.join(failedDir, f);
-    const id = Number(f.replace(/\.osz$/i, ""));
+    const id = Number(f.replace(/.osz$/i, ""));
     try {
       const rawBuf = await fs.promises.readFile(full);
       const cleanBuf = unwrapOszBuffer(rawBuf);

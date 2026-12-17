@@ -9,6 +9,20 @@ export interface ChangeLogItem {
 
 export const changeLog: ChangeLogItem[] = [
   {
+    version: "2.3.17",
+    date: 1797550000,
+    changes: [
+      {
+        title: "Real-Time Beatmap Counter, HDD/SSD Adaptive Launcher, and .osu Validation",
+        changes: [
+          "Added mtime-cached real-time Beatmap Sets Found updates while osu!lazer imports new maps (with zero idle CPU/disk overhead).",
+          "Added process-aware osu!.exe startup detection so cold boots adapt smoothly on both SSDs and HDDs without choking the system.",
+          "Added ZIP central-directory .osu entry validation to quarantine malformed archives before osu!lazer throws database rollback errors."
+        ]
+      }
+    ]
+  },
+  {
     version: "2.3.16",
     date: 1797540000,
     changes: [

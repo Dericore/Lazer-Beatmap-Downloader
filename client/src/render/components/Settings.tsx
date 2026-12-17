@@ -15,7 +15,7 @@ Maximum: 25
 
 export const Settings = () => {
   const [liveSets, setLiveSets] = useState<number | null>(null);
-  useEffect(() => { window.electron.getSettings().then((s: any) => { if (typeof s?.sets === "number") setLiveSets(s.sets); }); }, []);
+  useEffect(() => { const refresh = () => window.electron.getSettings().then((s: any) => { if (typeof s?.sets === "number") setLiveSets(s.sets); }); refresh(); const id = setInterval(refresh, 3000); return () => clearInterval(id); }, []);
   const {
     settings,
     setPath,

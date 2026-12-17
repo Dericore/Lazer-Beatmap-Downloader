@@ -6,6 +6,8 @@ import { execFileSync } from "child_process";
 import { app } from "electron";
 
 export let beatmapIds: Set<number> = new Set();
+let lastRealmPath = "";
+let lastRealmMtime = 0;
 
 const realmreader =
   process.platform === "win32"
@@ -62,6 +64,13 @@ export const loadBeatmaps = async () => {
     return;
   }
 
+  const mtime = fs.statSync(realmPath).mtimeMs;
+  if (realmPath === lastRealmPath && mtime === lastRealmMtime && beatmapIds.size > 0) {
+    window?.webContents.send("beatmap-count", beatmapIds.size);
+    return;
+  }
+  lastRealmPath = realmPath;
+  lastRealmMtime = mtime;
   const rawIds = run(realmPath, "sets");
   const ids: number[] = [];
   for (const id of rawIds) {
