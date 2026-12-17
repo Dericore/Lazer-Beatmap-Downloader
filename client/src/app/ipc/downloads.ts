@@ -6,7 +6,7 @@ import { v4 as uuid } from "uuid";
 import axios from "axios";
 import { DownloadStartV2 } from "../../models/api-v2";
 import { clientId } from "../download/settings";
-import { getAltPath, getTempPath } from "../settings";
+import { getAltPath, getSongsFolder, getTempPath } from "../settings";
 import fs from "fs";
 import path from "path";
 import { spawn, execSync } from "child_process";
@@ -120,6 +120,14 @@ export const handleMoveAllDownloads = async () => {
       }
       await new Promise(r => setTimeout(r, 2500));
     }
+    const songsDir = await getSongsFolder();
+    const logsDir = songsDir ? path.join(songsDir, "logs") : "";
+    let latestLog = "";
+    let startOffset = 0;
+    if (logsDir && fs.existsSync(logsDir)) {
+      const logs = fs.readdirSync(logsDir).filter(f => f.endsWith(".database.log")).map(f => ({ f, m: fs.statSync(path.join(logsDir, f)).mtimeMs })).sort((a, b) => b.m - a.m);
+      if (logs.length) { latestLog = path.join(logsDir, logs[0].f); startOffset = fs.statSync(latestLog).size; }
+    }
     (async () => {
       for (let i = 0; i < oszFiles.length; i += 15) {
         const batch = oszFiles.slice(i, i + 15);
@@ -127,6 +135,28 @@ export const handleMoveAllDownloads = async () => {
         child.unref();
         await new Promise(r => setTimeout(r, 1000));
       }
+      await new Promise(r => setTimeout(r, 6000));
+      if (!logsDir || !fs.existsSync(logsDir)) return;
+      const logs = fs.readdirSync(logsDir).filter(f => f.endsWith(".database.log")).map(f => ({ f, m: fs.statSync(path.join(logsDir, f)).mtimeMs })).sort((a, b) => b.m - a.m);
+      if (!logs.length) return;
+      const activeLog = path.join(logsDir, logs[0].f);
+      const readFrom = activeLog === latestLog ? startOffset : 0;
+      const buf = fs.readFileSync(activeLog);
+      if (buf.length <= readFrom) return;
+      const newText = buf.subarray(readFrom).toString("utf8");
+      const re = /Could not import \(([^)]+\.osz)\)/gi;
+      let m: RegExpExecArray | null;
+      const rolledBack = new Set<string>();
+      while ((m = re.exec(newText)) !== null) rolledBack.add(path.basename(m[1]));
+      let moved = 0;
+      for (const fname of rolledBack) {
+        const src = path.join(tempPath, fname);
+        if (fs.existsSync(src)) {
+          if (!fs.existsSync(failedDir)) fs.mkdirSync(failedDir, { recursive: true });
+          try { fs.renameSync(src, path.join(failedDir, fname)); moved++; } catch {}
+        }
+      }
+      if (moved > 0) window?.webContents.send("error", "Moved " + moved + " rejected .osz file(s) to Failed for mirror retry.");
     })();
   } else {
     for (const f of oszFiles) shell.openPath(f);

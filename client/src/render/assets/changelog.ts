@@ -9,6 +9,18 @@ export interface ChangeLogItem {
 
 export const changeLog: ChangeLogItem[] = [
   {
+    version: "2.3.19",
+    date: 1797570000,
+    changes: [
+      {
+        title: "Automatic osu!lazer Rollback Detection for Mirror Retry",
+        changes: [
+          "Monitors osu!lazer database.log after importing and automatically moves any rejected .osz files into Failed so Retry Failed Maps can re-fetch them from alternative mirrors."
+        ]
+      }
+    ]
+  },
+  {
     version: "2.3.18",
     date: 1797560000,
     changes: [
