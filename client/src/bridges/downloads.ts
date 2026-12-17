@@ -57,3 +57,5 @@ export const handleGetCollectionScanStatus = () => ipcRenderer.invoke("get-colle
 export const handleListenForCollectionComplete = (cb: (res: MissingMaps) => void) => { ipcRenderer.removeAllListeners("collection-complete"); ipcRenderer.on("collection-complete", (_e, res) => cb(res)); };
 
 export const handleRetryFailedDownloads = () => ipcRenderer.invoke("retry-failed-downloads") as Promise<number>;
+
+export const handleOpenFailedOnOsuWeb = () => ipcRenderer.invoke("open-failed-on-osu-web") as Promise<number>;

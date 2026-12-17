@@ -9,6 +9,18 @@ export interface ChangeLogItem {
 
 export const changeLog: ChangeLogItem[] = [
   {
+    version: "2.3.24",
+    date: 1797620000,
+    changes: [
+      {
+        title: "Open Failed Beatmaps on Official osu! Web",
+        changes: [
+          "Added an Open Failed on osu! Web button next to Retry Failed Maps to open broken mirror beatmapsets directly on osu.ppy.sh (up to 10 tabs at a time) for official repackaged downloads."
+        ]
+      }
+    ]
+  },
+  {
     version: "2.3.23",
     date: 1797610000,
     changes: [

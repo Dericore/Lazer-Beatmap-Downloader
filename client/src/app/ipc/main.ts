@@ -5,7 +5,7 @@ import {
   handleCreateDownload,
   handleDeleteDownload,
   handleGetDownloadsStatus,
-  handleMoveAllDownloads, handleRetryFailedDownloads,
+  handleMoveAllDownloads, handleRetryFailedDownloads, handleOpenFailedOnOsuWeb,
   handlePauseDownload,
   handlePauseDownloads,
   handleResumeDownload,
@@ -112,3 +112,5 @@ ipcMain.handle("cancel-check-collections", () => cancelCheckCollections());
 ipcMain.handle("get-collection-scan-status", () => getCollectionScanStatus());
 
 ipcMain.handle("retry-failed-downloads", () => handleRetryFailedDownloads());
+
+ipcMain.handle("open-failed-on-osu-web", () => handleOpenFailedOnOsuWeb());

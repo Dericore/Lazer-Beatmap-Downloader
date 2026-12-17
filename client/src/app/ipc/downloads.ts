@@ -198,3 +198,16 @@ export const handleRetryFailedDownloads = async () => {
   }
   return unwrappedCount + idsToRedownload.length;
 };
+export const handleOpenFailedOnOsuWeb = async () => {
+  const tempPath = await getTempPath();
+  const failedDir = tempPath ? path.join(tempPath, "Failed") : "";
+  if (!failedDir || !fs.existsSync(failedDir)) return 0;
+  const raw = (await fs.promises.readdir(failedDir)).filter(f => /^[0-9]+\.osz$/i.test(f));
+  const slice = raw.slice(0, 10);
+  for (const f of slice) {
+    const id = f.replace(/\.osz$/i, "");
+    shell.openExternal("https://osu.ppy.sh/beatmapsets/" + id);
+    try { await fs.promises.unlink(path.join(failedDir, f)); } catch {}
+  }
+  return slice.length;
+};
