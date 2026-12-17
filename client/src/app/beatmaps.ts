@@ -36,12 +36,20 @@ const getRealmFilePath = (clientpath: string): string | null => {
   return null;
 };
 
-const run = (realmPath: string, mode: "sets" | "collections" = "sets"): string[] => {
+const run = (realmPath: string, mode: "sets" | "collections" | "hashes" = "sets"): string[] => {
   const stdout = execFileSync(rrpath, [realmPath, mode], {
     encoding: "utf-8",
     maxBuffer: 1024 * 1024 * 50,
   });
   return stdout.trim().split(/\s+/).filter(Boolean);
+};
+
+export const getLazerOwnedHashes = async (): Promise<Set<string>> => {
+  const clientpath = await getSongsFolder();
+  const realmPath = getRealmFilePath(clientpath);
+  if (!realmPath) return new Set();
+  const hashes = run(realmPath, "hashes");
+  return new Set(hashes.map(h => h.trim().toLowerCase()));
 };
 
 export const getLazerCollectionHashes = async (): Promise<Set<string>> => {

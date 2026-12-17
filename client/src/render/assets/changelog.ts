@@ -9,6 +9,19 @@ export interface ChangeLogItem {
 
 export const changeLog: ChangeLogItem[] = [
   {
+    version: "2.3.18",
+    date: 1797560000,
+    changes: [
+      {
+        title: "Smart Unowned-Hash Filtering and Unified 0%-100% Progress Bar",
+        changes: [
+          "Subtracts already-installed BeatmapInfo MD5 hashes from client.realm before scanning so the unowned hash count shrinks after every import and skips already-owned maps immediately.",
+          "Unified Phase 1 and Phase 2 collection scans into a single continuous 0% to 100% progress bar."
+        ]
+      }
+    ]
+  },
+  {
     version: "2.3.17",
     date: 1797550000,
     changes: [

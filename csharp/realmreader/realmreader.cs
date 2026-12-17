@@ -32,7 +32,16 @@ try
         {
             using var realm = Realm.GetInstance(config);
 
-            if (mode == "collections")
+            if (mode == "hashes")
+            {
+                var bms = realm.All<BeatmapInfo>().AsEnumerable();
+                foreach (var bm in bms)
+                {
+                    if (!string.IsNullOrEmpty(bm.MD5Hash))
+                        Console.Write(bm.MD5Hash + " ");
+                }
+            }
+            else if (mode == "collections")
             {
                 var cols = realm.All<BeatmapCollection>().AsEnumerable();
                 foreach (var col in cols)

@@ -1,7 +1,7 @@
 {
   "name": "lazer-beatmap-downloader",
   "productName": "Lazer Beatmap Downloader",
-  "version": "2.3.17",
+  "version": "2.3.18",
   "description": "A way to mass download osu! beatmaps with a user friendly query builder.",
   "main": ".webpack/main",
   "repository": "Dericore/Lazer-Beatmap-Downloader",
